@@ -4,7 +4,7 @@ Bulkrax can import from a CSV file that follows the following guidelines.
 
 The CSV must have a header row called `source_identifier` which must contain a unique identifier for the item to be stored against the imported Work in the Bulkrax system_identifier_field.
 
-The CSV must also contain a `title` column, and must have titles for all works. All other columns may be left blank.
+The CSV must also contain a `title` column, and must have titles for all works.
 
 All columns will be imported if the header matches an existing metadata property in Hyrax, eg. title, creator etc.
 
