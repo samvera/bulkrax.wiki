@@ -6,7 +6,20 @@ Bulkrax has a range of configuration options. Once the Bulkrax installation has 
 # config/initializers/bulkrax.rb
 ```
 
-Defaults are in place for the various available configurations. 
+Defaults are in place for the various available configurations. To field defaults via the rails console:
+
+```
+rails c
+# Bulkrax.{name of config} for example:
+> Bulkrax.parsers
+
+[
+  { name: "OAI - Dublin Core", class_name: "Bulkrax::OaiDcParser", partial: "oai_fields" },
+  { name: "OAI - Qualified Dublin Core", class_name: "Bulkrax::OaiQualifiedDcParser", partial: "oai_fields" },
+  { name: "CSV - Comma Separated Values", class_name: "Bulkrax::CsvParser", partial: "csv_fields" },
+  { name: "Bagit", class_name: "Bulkrax::BagitParser", partial: "bagit_fields" }
+]
+```
 
 ## Parsers
 
