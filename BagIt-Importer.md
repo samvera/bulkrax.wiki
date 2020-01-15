@@ -60,3 +60,16 @@ my_bag
 * There MUST be one metadata file per work. If a CSV is supplied, only the first line (after the header) will be processed.
 * If there are multiple bags, or multiple works, each metadata file MUST have the same filename and MUST be co-located with the data files (as per the example above).
 * Metadata can be supplied as RDF or CSV.
+
+## Creating Bags for Import
+
+There are various mechanisms for creating BagIt bags. For example, using the ruby '[bagit](https://github.com/tipr/bagit)' library in an irb console:
+
+```
+gem install bagit
+irb
+> require 'bagit'
+> # make a new bag from existing files
+> bag = BagIt::Bag.new path_to_files
+> bag.manifest!
+```
