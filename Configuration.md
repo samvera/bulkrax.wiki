@@ -82,9 +82,79 @@ end
 ```
 
 ## Collection field mapping
+
+The field in the incoming import data to use to identify a collection. This is set per Entry. By default it is configured for the CSV::Entry only and is set to look for a column called 'collection. It is NOT used by the OAI entries and so does not need setting for those.
+
+```
+Bulkrax.setup do | config |
+  # Change the collection_field_mapping to use a column called 'primary_collection'
+  config.collection_field_mapping = {
+    'Bulkrax::CsvEntry' => 'primary_collection'
+  } 
+end
+```
+
 ## Parent child field mapping
-## Default field mapping
+
+The field in the incoming import data to use to identify a parent-child relationship. This is set per Entry. By default it is not configured at all. Configuring this will use the identifier found in the given field (eg. a column in a CSV file) to look for an existing Work or Collection resource and add the current record as a child of that resource.
+
+```
+Bulkrax.setup do | config |
+  # Use a column called 'children' 
+  config.child_field_mapping = {
+    'Bulkrax::CsvEntry' => 'children'
+  } 
+end
+```
+
+For example, in the example given below `imported_work_1` will become a child of `imported_work_2`:
+
+| source_identifier | title | children |
+|---|---|---|
+| imported_work_1 | Work One |  |
+| imported_work_2 | Work Two | imported_work_1 |
+
 ## Field mappings
+
+Field mappings are used to set up mappings from the import (the source / from) data to the repository (the destination). Field mappings are set on a per parser basis. The following shows the default mapping for the OaiDcParser:
+
+```
+  config.field_mappings = {
+    "Bulkrax::OaiDcParser" => {
+      "contributor" => { from: ["contributor"] },
+      "creator" => { from: ["creator"] },
+      "date_created" => { from: ["date"] },
+      "description" => { from: ["description"] },
+      "identifier" => { from: ["identifier"] },
+      "language" => { from: ["language"], parsed: true },
+      "publisher" => { from: ["publisher"] },
+      "related_url" => { from: ["relation"] },
+      "rights_statement" => { from: ["rights"] },
+      "source" => { from: ["source"] },
+      "subject" => { from: ["subject"], parsed: true },
+      "title" => { from: ["title"] },
+      "resource_type" => { from: ["type"], parsed: true },
+      "remote_files" => { from: ["thumbnail_url"], parsed: true }
+    }
+  }
+```
+
+Each Parser is reprented by a data hash containing the destination field as the key, and a data hash as the value. The following keys may be used in the data hash:
+
+* from: - supply an Array of source data field names to map to the given key
+* parsed: - if set to true, use the corresponding parse method on the given data
+* split: - if set to true, split on semi-colon (;) or pipe (|). Otherwise, supply a string containing a split character.
+* if: - advanced use only, supply an Array contining two items - a method name (a string) in the first position and a regexp (as a string) in the second position. 
+* excluded: - if set to true, this field will not be processed; if omitted, the field *will* be processed if it matches a field in the destination
+
+
+
+
+
+## Default field mapping
+
+The default_field_mapping is ...
+
 ## Import path
 
 The directory to write imports to, prior to import. The default is 'tmp/imports'.
