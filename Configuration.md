@@ -154,10 +154,10 @@ Each Parser is reprented by a data hash containing the destination field as the 
   #   supply 'Bulkrax::OaiDcParser' as the first key, and ['contributor'] as the second
   config.field_mappings['Bulkrax::OaiDcParser']['contributor'] =
     {
-      # map data the publisher and contributor fields in the OAI record to 'contriburor' in Hyrax
+      # map data from the publisher and contributor fields in the OAI record to 'contriburor' in Hyrax
       from: ['publisher', 'contributor'],
       # run the parse_contributor method on the data (this method MUST exist in the Bulkrax::ApplicationMatcher or      
-      #   Bulkrax::OaiMatcher classes)
+      #   Bulkrax::OaiMatcher classes) - HINT: this method doesn't currently exist so would need adding locally.
       parsed: true,
       # split the data on the '--' separator (so 'personA--personB' would create two contributors - personA and 
       #   personB)
