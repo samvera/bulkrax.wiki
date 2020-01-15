@@ -6,7 +6,7 @@ Bulkrax has a range of configuration options. Once the Bulkrax installation has 
 # config/initializers/bulkrax.rb
 ```
 
-Defaults are in place for the various available configurations. To field defaults via the rails console:
+Defaults are in place for the various available configurations. To view defaults via the rails console:
 
 ```
 rails c
