@@ -2,22 +2,30 @@
 
 Bulkrax can import from a CSV file that follows the following guidelines.
 
-The CSV must have a header row called `source_identifier` which must contain a unique identifier for the item to be stored against the imported Work in the Bulkrax `system_identifier_field` (see below for an explanation of the system identifier field).
+## Required fields
 
-The CSV must also contain a `title` column, and must have titles for all works.
+* The CSV MUST have a header row called `source_identifier`.
+* `source_identifier` MUST contain a unique identifier for the item.
+* The CSV MUST have a `title` column
+* There MUST be a title for all works
 
-All columns will be imported if the header matches an existing metadata property in Hyrax, eg. title, creator etc.
+_**Note:**_  The source identifier is added to the imported Work as the configured `system_identifier_field` (see below for an explanation of the system identifier field).
+
+## Supported fields
+
+All columns will be imported if the column name matches an existing metadata property in Hyrax, eg. title, creator etc.
 
 In addition, the following columns will be imported:
 
 * file
 * collection
+* remote_files
 
 ## Collections
 
 A column headed `collection` will be used to define which collection imported works should be added to.
 
-Multiple collections can be supplied, if separated with a semi-colon.
+Multiple collections can be supplied, if separated with a semi-colon (;) or pipe (|).
 
 If the value provided matches a value found in the `system_identifier_field` of an existing collection, then works will be added to that collection. If not, a new collection will be created and both title and `system_identifier_field` will be set to the value supplied in the collection column.
 
@@ -32,18 +40,19 @@ In the first row (after the header), the Work being imported will be added to Co
 
 If either of those already exist, then the existing collection is used. If not, a new one is created.
 
-
 ## Files
 
-Files will be imported from a column called `file` if it is present
+Files will be imported from a column called `file`  or `remote_files` if they are present.
 
-This column will contain filenames
+The `remote_files` column will contain URLs to files which will be downloaded and imported. Multiple files can be imported, if separated by a semi-colon (;) or pipe (|) (URLs themselves MUST NOT contain semi-colons or pipes).
 
-Files must be placed in a directory called `files` relative to the location of the CSV file
+The `file` column will contain filenames.
 
-Multiple files can be imported, if separated by a semi-colon (filenames themselves MUST NOT contain semi-colons)
+Files must be placed in a directory called `files` relative to the location of the CSV file. If they are uploaded using Browse Everything, this will be done for you.
 
-For example
+Multiple files can be imported, if separated by a semi-colon (;) or pipe (|) (filenames themselves MUST NOT contain semi-colons or pipes).
+
+For example:
 
 | source_identifier | title | creator | publisher | file |
 |---|---|---|---|---|
@@ -65,17 +74,3 @@ The files would be at:
 ```
 
 The third_work does not have any associated files.
-
-## System Identifier Field
-
-In Bulkrax, the system_identifier_field is set within the configuration to an existing Hyrax field. This field will be used to store the import identifier or the Work or Collection. When the import runs, it checks whether a Work or Collection already exists with that identifier, and if so, it updates that existing item. If it does not, then a new item is created.
-
-The default system_identifier_field is set to 'source'. This can be changed in the local application as follows:
-
-```
-# config/initializers/bulkrax.rb
-
-Bulkrax.setup do | config |
-  config.system_identifier_field = 'identifier'
-end
-```
