@@ -147,8 +147,26 @@ Each Parser is reprented by a data hash containing the destination field as the 
 * if: - advanced use only, supply an Array contining two items - a method name (a string) in the first position and a regexp (as a string) in the second position. 
 * excluded: - if set to true, this field will not be processed; if omitted, the field *will* be processed if it matches a field in the destination
 
+### Worked Example:
 
+```
+  # Let's change the mapping for the contributor field on OaiDcParser
+  #   supply 'Bulkrax::OaiDcParser' as the first key, and ['contributor'] as the second
+  config.field_mappings['Bulkrax::OaiDcParser']['contributor'] =
+    {
+      # map data the publisher and contributor fields in the OAI record to 'contriburor' in Hyrax
+      from: ['publisher', 'contributor'],
+      # run the parse_contributor method on the data (this method MUST exist in the Bulkrax::ApplicationMatcher or      
+      #   Bulkrax::OaiMatcher classes)
+      parsed: true,
+      # split the data on the '--' separator (so 'personA--personB' would create two contributors - personA and 
+      #   personB)
+      split: '--'
+    }
 
+  # Let's exclude the publisher field now the data is going into contributor
+  config.field_mappings['Bulkrax::OaiDcParser']['publisher'] = { excluded: true }
+```
 
 
 ## Default field mapping
