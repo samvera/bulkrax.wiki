@@ -1,3 +1,3 @@
 Find out more about:
 
-* [Configuring Bulkrax](#Configuration)
+* [Configuring Bulkrax](Configuration)
