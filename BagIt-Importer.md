@@ -21,6 +21,8 @@ my_bag
 
 ### Multiple Bags
 
+This folder would import each bag as a separate work - 3 works in total.
+
 ```
 folder
   my_bag
@@ -36,20 +38,21 @@ folder
 
 ### Multiple Works
 
+This bag would be unpacked to create three works, one per metadata file.
+
 ```
-folder
-  my_bag
-    data
-      work1
-        my_image1.tif
-        my_metadata.csv
-      work2
-        my_image2.tif
-        my_metadata.csv
-      work3
-        my_image3.tif
-        my_metadata.csv
-    (bagit files)
+my_bag
+  data
+    work1
+      my_image1.tif
+      my_metadata.csv
+    work2
+      my_image2.tif
+      my_metadata.csv
+    work3
+      my_image3.tif
+      my_metadata.csv
+   (bagit files)
 ```
 
 ## Metadata
