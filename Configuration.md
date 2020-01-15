@@ -54,8 +54,6 @@ In Bulkrax, the system_identifier_field is set within the configuration to an ex
 The default system_identifier_field is set to 'source'. This can be changed in the local application as follows:
 
 ```
-# config/initializers/bulkrax.rb
-
 Bulkrax.setup do | config |
   # Use the identifier field (note: identifier must be available on works and collections).
   config.system_identifier_field = 'identifier'
@@ -67,8 +65,6 @@ end
 In the absence of a specified work type in the import data or mappings, specifies a default.
 
 ```
-# config/initializers/bulkrax.rb
-
 Bulkrax.setup do | config |
   # Supply the work type as a string (ie. wrapped in single or double quotes). The Image work type must exist.
   config.default_work_type = 'Image'
@@ -78,10 +74,12 @@ end
 
 A list of properties that should be considered 'reserved' and will not be overwritten with import data. 
 
+```
 Bulkrax.setup do | config |
   # Add a local reserved property; use strings
   config.reserved_properties += ['person_identifier']
 end
+```
 
 ## Collection field mapping
 ## Parent child field mapping
