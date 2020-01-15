@@ -63,7 +63,7 @@ my_bag
 
 ## Creating Bags for Import
 
-There are various mechanisms for creating BagIt bags. For example, using the ruby '[bagit](https://github.com/tipr/bagit)' library in an irb console:
+There are various tools for creating BagIt bags. For example, using the ruby '[bagit](https://github.com/tipr/bagit)' library in an irb console:
 
 ```
 gem install bagit
