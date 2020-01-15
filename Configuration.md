@@ -23,6 +23,30 @@ rails c
 
 ## Parsers
 
+Add a local configuration for parsers to:
+
+* Change the name displayed in the importer create and edit pages.
+* Disable a parser, by removing it from the configuration.
+* Use a custom form partial to override the display in the importer create and edit pages 
+* Add a custom parser
+
+```
+# config/initializers/bulkrax.rb
+
+Bulkrax.setup do | config |
+
+  # Remove the QualifiedDC parser
+  config.parsers -= { name: "OAI - Qualified Dublin Core", class_name: "Bulkrax::OaiQualifiedDcParser", partial: "oai_fields" }
+  
+  # Having removed it, add it back with a new name and partial (app/views/bulkrax/importers/_oai_terms_fields.html.erb MUST exist)
+  config.parsers += { name: "OAI - DC Terms", class_name: "Bulkrax::OaiQualifiedDcParser", partial: "oai_terms_fields" }
+  
+  # Add a new parser (Bulkrax::OaiCustomParser must exist at app/parsers/bulkrax/oai_custom_parser.rb)
+  config.parsers += { name: "OAI - Custom", class_name: "Bulkrax::OaiCustomParser", partial: "oai_fields" }
+
+end
+```
+
 ## System Identifier Field
 
 In Bulkrax, the system_identifier_field is set within the configuration to an existing Hyrax field. This field will be used to store the import identifier or the Work or Collection. When the import runs, it checks whether a Work or Collection already exists with that identifier, and if so, it updates that existing item. If it does not, then a new item is created.
