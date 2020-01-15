@@ -1,6 +1,6 @@
 Find out more about:
 
 * [Configuring Bulkrax](Configuration)
-* [The CSV Importer](CSV_Importer)
-* [The Bagit Importer](BagIt_Importer)
+* [The CSV Importer](CSV-Importer)
+* [The Bagit Importer](BagIt-Importer)
 * [Adding Custom Importers](Customizing)
