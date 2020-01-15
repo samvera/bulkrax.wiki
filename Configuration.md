@@ -64,7 +64,7 @@ end
 
 ## Default work type
 
-In the absence of a specified work type in the import data or mappings, specify a default.
+In the absence of a specified work type in the import data or mappings, specifies a default.
 
 ```
 # config/initializers/bulkrax.rb
@@ -74,12 +74,25 @@ Bulkrax.setup do | config |
   config.default_work_type = 'Image'
 end
 ```
+## Reserved properties
 
-## Default field mapping
+A list of properties that should be considered 'reserved' and will not be overwritten with import data. 
+
+Bulkrax.setup do | config |
+  # Add a local reserved property; use strings
+  config.reserved_properties += ['person_identifier']
+end
+
 ## Collection field mapping
 ## Parent child field mapping
-## Reserved properties
+## Default field mapping
 ## Field mappings
 ## Import path
+
+The directory to write imports to, prior to import. The default is 'tmp/imports'.
+
 ## Export path
+
+The directory to write exports to, prior to download. The default is 'tmp/exports'.
+
 ## Server name
