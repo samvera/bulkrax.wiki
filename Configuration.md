@@ -57,11 +57,23 @@ The default system_identifier_field is set to 'source'. This can be changed in t
 # config/initializers/bulkrax.rb
 
 Bulkrax.setup do | config |
+  # Use the identifier field (note: identifier must be available on works and collections).
   config.system_identifier_field = 'identifier'
 end
 ```
 
 ## Default work type
+
+In the absence of a specified work type in the import data or mappings, specify a default.
+
+```
+# config/initializers/bulkrax.rb
+
+Bulkrax.setup do | config |
+  # Supply the work type as a string (ie. wrapped in single or double quotes). The Image work type must exist.
+  config.default_work_type = 'Image'
+end
+```
 
 ## Default field mapping
 ## Collection field mapping
