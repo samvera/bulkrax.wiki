@@ -17,9 +17,10 @@ All columns will be imported if the column name matches an existing metadata pro
 
 In addition, the following columns will be imported:
 
-* file
 * collection
+* file
 * remote_files
+* model
 
 ## Collections
 
@@ -39,6 +40,10 @@ For example
 In the first row (after the header), the Work being imported will be added to Collection One, and in the second, to both Collection One and Collection Two.
 
 If either of those already exist, then the existing collection is used. If not, a new one is created.
+
+## Model
+
+The model column is used to determine the work type. It is not required. In it's absence, either the field mapping or default_work_type will be used. Read more about these in the [Configuration](Configuration) guide.
 
 ## Files
 
@@ -81,4 +86,4 @@ The third_work does not have any associated files.
 
 ## Configuration and Customization
 
-Please see the [Configuration](https://github.com/samvera-labs/bulkrax/wiki/Configuration) guide for information on how to configure and customize import. For example, by excluding columns from import, or splitting data on specific delimeters.
+Please see the [Configuration](Configuration) guide for information on how to configure and customize import. For example, by excluding columns from import, or splitting data on specific delimeters.
