@@ -48,7 +48,11 @@ The `remote_files` column will contain URLs to files which will be downloaded an
 
 The `file` column will contain filenames.
 
-Files must be placed in a directory called `files` relative to the location of the CSV file. If they are uploaded using Browse Everything, this will be done for you.
+### Files Location
+
+If imported from a pre-existing server location, files must be placed in a directory called `files` relative to the location of the CSV file. 
+
+If uploading using Browse Everything, the location of the files will be handled by the system.
 
 Multiple files can be imported, if separated by a semi-colon (;) or pipe (|) (filenames themselves MUST NOT contain semi-colons or pipes).
 
@@ -74,3 +78,7 @@ The files would be at:
 ```
 
 The third_work does not have any associated files.
+
+## Configuration and Customization
+
+Please see the [Configuration](https://github.com/samvera-labs/bulkrax/wiki/Configuration) guide for information on how to configure and customize import. For example, by excluding columns from import, or splitting data on specific delimeters.
