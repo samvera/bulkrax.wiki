@@ -143,8 +143,8 @@ Each Parser is reprented by a data hash containing the destination field as the 
 
 * from: - supply an Array of source data field names to map to the given key
 * parsed: - if set to true, use the corresponding parse method on the given data
-* split: - if set to true, split on semi-colon (;) or pipe (|). Otherwise, supply a string containing a split character.
-* if: - advanced use only, supply an Array contining two items - a method name (a string) in the first position and a regexp (as a string) in the second position. 
+* split: - if set to true, split on semi-colon (;) or pipe (|). Otherwise, supply a string containing a split character, or a regex for more complex patters.
+* if: - advanced use only, supply an Array contining two items - a method name (a string) in the first position and a regexp (as a string) in the second position. A common use case for this key is extracting only URLs from a field with `if: ['match?', /http(s{0,1}):\/\//]`.
 * excluded: - if set to true, this field will not be processed; if omitted, the field *will* be processed if it matches a field in the destination
 
 ### Worked Example:
@@ -168,10 +168,22 @@ Each Parser is reprented by a data hash containing the destination field as the 
   config.field_mappings['Bulkrax::OaiDcParser']['publisher'] = { excluded: true }
 ```
 
-
 ## Default field mapping
 
-The default_field_mapping is ...
+The default_field_mapping is used in the absence of a configured field_mapping. This configuration is a lambda that returns the following mapping when given a field. You are unlikely to need to override this configuration.
+
+```
+  {
+    field =>
+    {
+      from: [field],
+      split: false,
+      parsed: false,
+      if: nil,
+      excluded: false
+    }
+  }
+```
 
 ## Import path
 
@@ -182,3 +194,5 @@ The directory to write imports to, prior to import. The default is 'tmp/imports'
 The directory to write exports to, prior to download. The default is 'tmp/exports'.
 
 ## Server name
+
+The server name is sent with OAI requests. By default it is `bulkrax@example.com`.
