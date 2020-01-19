@@ -50,6 +50,8 @@ Bulkrax comes with a small (and growing) set of Parsers and Entries, but there w
 
 For common formats we encourage contributions to Bulkrax. The following guide is written for both bulkrax and local application implementation.
 
+Before continuing, please read about the [Anatomy of Bulkrax](Anatomy).
+
 ### Creating an Entry
 
 eg. app/models/bulkrax/FooEntry.rb
