@@ -54,7 +54,7 @@ Before continuing, please read about the [Anatomy of Bulkrax](Anatomy).
 
 ### Creating an Entry
 
-eg. app/models/bulkrax/FooEntry.rb
+eg. app/models/bulkrax/foo_entry.rb
 
 The Entry class:
 * MUST inherit from Bulkrax::Entry
