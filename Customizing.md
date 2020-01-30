@@ -82,7 +82,7 @@ Notes:
 
 ### Creating a Parser
 
-eg. app/parsers/bulkrax/FooParser.rb
+eg. app/parsers/bulkrax/foo_parser.rb
 
 The Parser class:
 * MUST inherit from Bulkrax::ApplicationParser
@@ -101,8 +101,9 @@ The Parser class:
 
 Notes:
 * Refer to the Bulkrax codebase for documentation on the purpose of each method.
-* If subclassing an exiting Entry, some of the listed methods may not need to be overridden.
+* If subclassing an exiting Parser, some of the listed methods may not need to be overridden.
 * collection_entry_class is only required If supporting collections
+* The Parser and Entry do not have to have the same base name (eg. BagitImporter can import CSVEntry or RDFEntry)
 
 ### Creating a Matcher
 
