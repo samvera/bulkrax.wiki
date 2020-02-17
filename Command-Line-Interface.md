@@ -46,9 +46,13 @@ bin/importer --importer_id 1
 
 ## Options
 
+### --importer_id
+* ID for the Importer to Update
+* required: **Update Only**
+
 ### --name
 * Name for the Importer
-* required: **true**
+* required: **Create Only**
 
 ### --admin_set_id
 * AdminSet ID
@@ -69,26 +73,26 @@ bin/importer --importer_id 1
     
 ### --metadata_file_name
 * Filename used for metadata files - required for BagIt only
-* required: for Bulkrax::BagitParser
+* required: for Bulkrax::BagitParser **Create Only**
 
 ### --metadata_format
 * RDF or CSV - required for BagIt only
-* required: for Bulkrax::BagitParser
+* required: for Bulkrax::BagitParser **Create Only**
 * valid_values: 
   * Bulkrax::RdfEntry
   * Bulkrax::CsvEntry
 
 ### --set
 * The OAI setSpec - required for OAI only
-* required: for Bulkrax::OaiParser
+* required: for Bulkrax::OaiParser **Create Only**
 
 ### --collection_name
 * The OAI setName - required for required for OAI only
-* required: for Bulkrax::OaiParser
+* required: for Bulkrax::OaiParser **Create Only**
 
 ### --parser_klass
 * Parser name eg. Bulkrax::CsvParser
-* required: **true**
+* required: **Create Only**
 * valid_values: parsers configured in config/initializers/bulkrax.rb 
 
 ### --limit
@@ -110,7 +114,7 @@ bin/importer --importer_id 1
     
 ### --base_url
 * Base URL for the Endpoint - required for OAI Only
-* required: for Bulkrax::OaiParser
+* required: for Bulkrax::OaiParser **Create Only**
 
 ### --commit
 * Commit Message
