@@ -60,8 +60,8 @@ bin/importer --importer_id 1
 ### --override_rights_statement
 * Override any existing rights statements: 1 for yes | 0 for no
 * valid_values: 
- * 0
- * 1
+** 0
+** 1
     
 ### --import_file_path
 * Path to the import file - required for CSV and BagIt only
