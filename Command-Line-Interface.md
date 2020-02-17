@@ -117,12 +117,11 @@ bin/importer --importer_id 1
 * required: for Bulkrax::OaiParser **Create Only**
 
 ### --commit
-* Commit Message
+* Commit Message. Bulkrax uses commit messages to decide what action to take. 
 * required: **true**
 * valid_values: 
   * Create
   * Create and Import
-  * Update Importer
   * Update Importer
   * Update and Re-Import (update metadata and replace files)
   * Update and Harvest Updated Items
