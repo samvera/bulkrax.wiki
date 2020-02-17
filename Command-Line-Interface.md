@@ -55,7 +55,7 @@ bin/importer --importer_id 1
 
 ### --rights_statement
 * Supply a URI from the application rights statements    
-* valid_values: 
+* valid_values: rights statements returned by `Hyrax.config.rights_statement_service_class.new.select_active_options`
 
 ### --override_rights_statement
 * Override any existing rights statements: 1 for yes | 0 for no
@@ -65,7 +65,7 @@ bin/importer --importer_id 1
     
 ### --import_file_path
 * Path to the import file - required for CSV and BagIt only
-    required: ["Bulkrax::BagitParser", "Bulkrax::CsvParser"]
+* required: for Bulkrax::BagitParser and Bulkrax::CsvParser
     
 ### --metadata_file_name
 * Filename used for metadata files - required for BagIt only
@@ -89,7 +89,7 @@ bin/importer --importer_id 1
 ### --parser_klass
 * Parser name eg. Bulkrax::CsvParser
 * required: **true**
-* valid_values: 
+* valid_values: parsers configured in config/initializers/bulkrax.rb 
 
 ### --limit
 * Number of records to import; blank for all
