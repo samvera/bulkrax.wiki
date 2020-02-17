@@ -66,33 +66,42 @@ bin/importer --importer_id 1
 ### --import_file_path
 * Path to the import file - required for CSV and BagIt only
     required: ["Bulkrax::BagitParser", "Bulkrax::CsvParser"]
-### --selected_files
-* Used by browse everything to retrieve files from cloud URLs
     
 ### --metadata_file_name
 * Filename used for metadata files - required for BagIt only
-    required: ["Bulkrax::BagitParser"]
+* required: for Bulkrax::BagitParser
+
 ### --metadata_format
 * RDF or CSV - required for BagIt only
-    required: ["Bulkrax::BagitParser"]
-* valid_values: ["Bulkrax::RdfEntry", "Bulkrax::CsvEntry"]
+* required: for Bulkrax::BagitParser
+* valid_values: 
+  * Bulkrax::RdfEntry
+  * Bulkrax::CsvEntry
+
 ### --set
 * The OAI setSpec - required for OAI only
-    required: ["Bulkrax::OaiParser"]
+* required: for Bulkrax::OaiParser
+
 ### --collection_name
 * The OAI setName - required for required for OAI only
-    required: ["Bulkrax::OaiParser"]
+* required: for Bulkrax::OaiParser
+
 ### --parser_klass
 * Parser name eg. Bulkrax::CsvParser
-    required: **true**
-* valid_values: ["Bulkrax::CsvParser", "Bulkrax::BagitComplexParser"]
+* required: **true**
+* valid_values: 
+
 ### --limit
 * Number of records to import; blank for all
     
 ### --frequency
-* ISO 8601 Durations Daily; Monthly; Yearly; Once (on save)
-    
-* valid_values: ["P1D", "P1M", "P1Y", "PT0S"]
+* ISO 8601 Durations Daily; Monthly; Yearly; Once (on save)    
+* valid_values: 
+  * P1D
+  * P1M
+  * P1Y
+  * PT0S
+
 ### --field_mapping
 * See bulkrax/lib/bulkrax.rb for further information
     
@@ -101,13 +110,21 @@ bin/importer --importer_id 1
     
 ### --base_url
 * Base URL for the Endpoint - required for OAI Only
-    required: for Bulkrax::OaiParser
+* required: for Bulkrax::OaiParser
 
 ### --commit
 * Commit Message
 * required: **true**
 * valid_values: 
- * "Create", "Create and Import", "Update Importer", "Update Importer", "Update and Re-Import (update metadata and replace files)", "Update and Harvest Updated Items', 'Update and Re-Harvest All Items", "Update and Re-Import (update metadata only)", "Update and Import (importer has not yet been run)"
+  * Create
+  * Create and Import
+  * Update Importer
+  * Update Importer
+  * Update and Re-Import (update metadata and replace files)
+  * Update and Harvest Updated Items
+  * Update and Re-Harvest All Items
+  * Update and Re-Import (update metadata only)
+  * Update and Import (importer has not yet been run)
 
 ### --auth_token
 * Authentication token. Required for JSON requests only.
