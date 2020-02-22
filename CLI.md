@@ -4,7 +4,7 @@ Bulkrax has a CLI for creating and updating Importers. The CLI uses the JSON API
 
 ## Enabling the CLI
 
-When the bulkrax install generator (with `rails g bulkrax:install` is run, two files are added to the local application. Both files are required for the CLI.
+The bulkrax install generator (`rails g bulkrax:install` ) adds two files to the local application. Both files are required for the CLI.
 
 ```
 - bin/importer
