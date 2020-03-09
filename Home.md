@@ -1,5 +1,5 @@
 **Using Bulkrax:**
-* [Bulkrax-User-Interface---Importers](Importers User Interface)
+* [Importers User Interface](Bulkrax-User-Interface---Importers)
 * Exporters User Interface - coming soon
 * [Configuring Bulkrax](Configuration)
 * [Customizing Bulkrax](Customizing)
