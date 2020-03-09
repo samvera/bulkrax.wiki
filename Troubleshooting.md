@@ -9,12 +9,15 @@ The following can be run in the `rails console` to help figure out the status of
 # Find the Importer
 > i = Bulkrax::Importer.find(IMPORTER_ID)
 
-# Find the parser
-> p = i.parser
-
 # Is the Import valid? 
-# If false, check what the valid_import? method is doing
+# If false, check what the valid_import? method is doing to see what might have gone wrong
 > i.valid_import?
+
+# View errors on the Importer
+> i.last_error
+
+# Get the parser
+> p = i.parser
 
 # Get the records to be imported
 # If this is empty, check the records method for the parser class
@@ -33,7 +36,7 @@ The following can be run in the `rails console` to help figure out the status of
 > end
 
 # See if there are entries
-> i.entries
+> i.entries.count
 
 # Check an entry
 > e = i.entries.first
@@ -43,15 +46,16 @@ The following can be run in the `rails console` to help figure out the status of
 > e.build # if this is successful it should return the work id
 > e.save
 
-# Check the metadata being built
+# Check the metadata
 > e.build_metadata
+> e.parsed_metadata # parsed_metadata is sent to Hyrax as the attributes hash for work creation/update
 
 # Find the work for the entry
 > e.factory.build
 
 # Run the factory
 #  the build method will run this
-#  running directly like this will surface errors
+#  running directly like this will surface errors from Fedora/Hyrax for easier troubleshooting
 > e.factory.run
 
 
