@@ -8,7 +8,7 @@
 
 ## Configuration
 
-Please see the (Configuration)[configuration] guide for how to customize Bulkrax through configuration.
+Please see the (configuration)[Configuration] guide for how to customize Bulkrax through configuration.
 
 ## Local Metadata Processing
 
