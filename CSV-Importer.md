@@ -7,7 +7,7 @@ Bulkrax can import from a CSV file that follows the following guidelines.
 * The CSV MUST have a header row called `source_identifier`.
 * `source_identifier` MUST contain a unique identifier for the item.
 * The CSV MUST have a `title` column
-* There MUST be a title for all works
+* There MUST be a `source_identifier` and `title` for all works
 
 _**Note:**_  The source identifier is added to the imported Work as the configured `system_identifier_field` (see below for an explanation of the system identifier field).
 
