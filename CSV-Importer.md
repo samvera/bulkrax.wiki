@@ -52,15 +52,13 @@ Files will be imported from a column called `file`  or `remote_files` if they ar
 
 The `remote_files` column will contain URLs to files which will be downloaded and imported. Multiple files can be imported, if separated by a semi-colon (;) or pipe (|) (URLs themselves MUST NOT contain semi-colons or pipes).
 
-The `file` column will contain filenames.
+The `file` column will contain filenames (these must be unique). Multiple files can be imported, if separated by a semi-colon (;) or pipe (|) (filenames themselves MUST NOT contain semi-colons or pipes).
 
 ### Files Location
 
-If imported from a pre-existing server location, files must be placed in a directory called `files` relative to the location of the CSV file. 
+If imported from a pre-existing server location, files MUST be placed in a directory called `files` relative to the location of the CSV file.
 
 If uploading using Browse Everything, the location of the files will be handled by the system.
-
-Multiple files can be imported, if separated by a semi-colon (;) or pipe (|) (filenames themselves MUST NOT contain semi-colons or pipes).
 
 For example:
 
