@@ -4,12 +4,13 @@ Bulkrax can import from a CSV file that follows the following guidelines.
 
 ## Required fields
 
-* The CSV MUST have a header row called `source_identifier`.
-* `source_identifier` MUST contain a unique identifier for the item.
+* The CSV MUST have a header row to uniquely identify the record.
+* This header row MUST be called either `source_identifier` or the field name configured in `config/initializers/bulkrax.rb` as `source_identifier_field_mapping`.
+* The source_identifier field MUST contain a _**unique**_ identifier for the item.
 * The CSV MUST have a `title` column
 * There MUST be a `source_identifier` and `title` for all works
 
-_**Note:**_  The source identifier is added to the imported Work as the configured `system_identifier_field` (see below for an explanation of the system identifier field).
+_**Note:**_  The source identifier is added to the imported Work in the `system_identifier_field` (see below for an explanation of the system identifier field). The default is source.
 
 ## Supported fields
 
