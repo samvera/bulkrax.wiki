@@ -122,6 +122,8 @@ eg. app/views/bulkrax/importers/_foo_fields.html.erb or app/views/bulkrax/export
 
 The field partial defines fields specific to the Parser which will be displayed on the Importer#new and Importer#edit pages. The name of the field partial for each parser is defined in the configuration. It may be that the new parser can use one of the existing field partials.
 
+**Note:** If the field partial isn't showing up on the page when selecting the newly created parser in the dropdown, try running the following command in the terminal and refreshing the page: `docker-compose exec rm -r tmp/cache/*`
+
 ### Configure your Parser and Entry
 
 In Bulkrax
