@@ -130,6 +130,7 @@ Field mappings are used to set up mappings from the import (the source / from) d
       "publisher" => { from: ["publisher"] },
       "related_url" => { from: ["relation"] },
       "rights_statement" => { from: ["rights"] },
+      "license" => { from: ["license"], split: '\|' },
       "source" => { from: ["source"] },
       "subject" => { from: ["subject"], parsed: true },
       "title" => { from: ["title"] },
