@@ -83,6 +83,24 @@ The files would be at:
 
 The third_work does not have any associated files.
 
+### Importing Metadata and Files from a Zip file
+
+A Zip file containing a single CSV and a folder named `files/` can be imported by the CSV Importer. The structure of the Zip is very important and is as follows: 
+
+```
+metadata.csv
+files/
+  |
+  file_1.png
+  file_2.jpg
+```
+
+_See the [Files Location](files-location) guide for how to reference the files within the CSV_
+
+In Finder, select the CSV and the `files/` folder (`cmd + click` to select multiple items), right click, and select Compress. This will create the Zip file that will be imported. 
+
+**NOTE:** The names of the files themselves don't matter, as long as they match what's in the `files` column in the CSV. Likewise, the name of the CSV does not matter. However, the name of the folder containing the files does matter and should be written exactly as "files" (lowercase and plural). Also, the structure of the Zip is important; for example, if you compress a directory containing the CSV and the `files/` folder, it will not import properly. 
+
 ## Configuration and Customization
 
 Please see the [Configuration](Configuration) guide for information on how to configure and customize import. For example, by excluding columns from import, or splitting data on specific delimeters.
