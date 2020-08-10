@@ -95,7 +95,7 @@ files/
   file_2.jpg
 ```
 
-_See the [Files Location](files-location) guide for how to reference the files within the CSV_
+_See the [Files Location](#files-location) guide for how to reference the files within the CSV_
 
 In Finder, select the CSV and the `files/` folder (`cmd + click` to select multiple items), right click, and select Compress. This will create the Zip file that will be imported. 
 
