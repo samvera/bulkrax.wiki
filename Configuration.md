@@ -130,7 +130,7 @@ Field mappings are used to set up mappings from the import (the source / from) d
       "publisher" => { from: ["publisher"] },
       "related_url" => { from: ["relation"] },
       "rights_statement" => { from: ["rights"] },
-      "license" => { from: ["license"], split: "\|" }, # some characters may need to be escaped
+      "license" => { from: ["license"], split: '\|' }, # some characters may need to be escaped
       "source" => { from: ["source"] },
       "subject" => { from: ["subject"], parsed: true },
       "title" => { from: ["title"] },
@@ -140,7 +140,7 @@ Field mappings are used to set up mappings from the import (the source / from) d
   }
 ```
 
-Each Parser is reprented by a data hash containing the destination field as the key, and a data hash as the value. The following keys may be used in the data hash:
+Each Parser is represented by a data hash containing the destination field as the key, and a data hash as the value. The following keys may be used in the data hash:
 
 * from: - supply an Array of source data field names to map to the given key
 * parsed: - if set to true, use the corresponding parse method on the given data
