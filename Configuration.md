@@ -135,7 +135,10 @@ Field mappings are used to set up mappings from the import (the source / from) d
       "subject" => { from: ["subject"], parsed: true },
       "title" => { from: ["title"] },
       "resource_type" => { from: ["type"], parsed: true },
-      "remote_files" => { from: ["thumbnail_url"], parsed: true }
+      "remote_files" => { from: ["thumbnail_url"], parsed: true },
+      "creator_first_name" => { from: ["creator_first_name"], object: "creator" },
+      "creator_last_name" => { from: ["creator_last_name"], object: "creator" },
+      "position" => { from: ["creator_position"], object: "creator" }
     }
   }
 ```
@@ -145,8 +148,11 @@ Each Parser is represented by a data hash containing the destination field as th
 * from: - supply an Array of source data field names to map to the given key
 * parsed: - if set to true, use the corresponding parse method on the given data
 * split: - if set to true, split on semi-colon (;) or pipe (|). Otherwise, supply a string containing a split character, or a regex for more complex patters.
-* if: - advanced use only, supply an Array contining two items - a method name (a string) in the first position and a regexp (as a string) in the second position. A common use case for this key is extracting only URLs from a field with `if: ['match?', /http(s{0,1}):\/\//]`.
+* if: - advanced use only, supply an Array containing two items - a method name (a string) in the first position and a regexp (as a string) in the second position. A common use case for this key is extracting only URLs from a field with `if: ['match?', /http(s{0,1}):\/\//]`.
 * excluded: - if set to true, this field will not be processed; if omitted, the field *will* be processed if it matches a field in the destination
+* object: - if the "from" key belongs to another object, supply the name of that object. The parser can handle two object situations:
+  - The key is prefixed with the name of the object, e.g. `"creator_first_name" => { from: ["creator_first_name"], object: "creator" }`
+  - The key is _not_ prefixed with the name of the object, e.g. `"position" => { from: ["creator_position"], object: "creator" }`
 
 ### Worked Example:
 
