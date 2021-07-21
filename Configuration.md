@@ -152,7 +152,7 @@ Each Parser is represented by a data hash containing the destination field as th
 * excluded: - if set to true, this field will not be processed; if omitted, the field *will* be processed if it matches a field in the destination
 * object: - if the "from" key belongs to another object, supply the name of that object. The parser can handle two object situations:
   - The key is prefixed with the name of the object, e.g. `"creator_first_name" => { from: ["creator_first_name"], object: "creator" }`
-  - The key is _not_ prefixed with the name of the object, e.g. `"position" => { from: ["creator_position"], object: "creator" }`
+  - The key is _not_ prefixed with the name of the object, e.g. `"first_name" => { from: ["creator_first_name"], object: "creator" }`
 
 ### Worked Example:
 
