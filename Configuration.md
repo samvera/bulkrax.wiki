@@ -169,14 +169,16 @@ Each Parser is represented by a data hash containing the destination field as th
   config.field_mappings['Bulkrax::OaiDcParser']['publisher'] = { excluded: true }
 ```
 
-### Mapping from an object
+### Mapping from objects
+- The `from` field should not be numerated, even if the header is. The code will handle numerated and non numerated column headers.
+
 ```
   config.field_mappings = {
     "Bulkrax::YOUR-PARSER" => {
       ...,
       "creator_first_name" => { from: ["creator_first_name"], object: "creator" },
       "creator_last_name" => { from: ["creator_last_name"], object: "creator" },
-      "position" => { from: ["creator_position"], object: "creator" }
+      "position" => { from: ["creator_position"], object: "creator", nested_type: 'Array' },
     }
   }
 ```
@@ -186,24 +188,8 @@ Data hash:
 * object: - if the "from" key belongs to another object, supply the name of that object. The parser can handle two object situations:
   - The key is prefixed with the name of the object, e.g. `"creator_first_name" => { from: ["creator_first_name"], object: "creator" }`
   - The key is _not_ prefixed with the name of the object, e.g. `"first_name" => { from: ["creator_first_name"], object: "creator" }`
-
-
-### Mapping from multiple objects
-```
-  config.field_mappings = {
-    "Bulkrax::YOUR-PARSER" => {
-      ...,
-      "creator_first_name" => { from: ["creator_first_name_1", "creator_first_name_2"], object: "creator" },
-      "creator_last_name" => { from: ["creator_last_name_1", "creator_last_name_2"], object: "creator" },
-    }
-  }
-```
-
-Data hash:
-* from: - supply an Array of source data field names to map to the given key
-* object: - if the "from" key belongs to another object, supply the name of that object. The parser can handle two object situations:
-  - The key is prefixed with the name of the object, e.g. `"creator_first_name" => { from: ["creator_first_name"], object: "creator" }`
-  - The key is _not_ prefixed with the name of the object, e.g. `"first_name" => { from: ["creator_first_name"], object: "creator" }`
+* nested_type: - the data type of the "value" in the property that maps to the "from" key, if it's not a string (which is the default)
+  - e.g. `{ creator: [{ position: ['Queen'] } }]`
 
 ## Default field mapping
 
