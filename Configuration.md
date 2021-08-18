@@ -189,7 +189,13 @@ Data hash:
   - The key is prefixed with the name of the object, e.g. `"creator_first_name" => { from: ["creator_first_name"], object: "creator" }`
   - The key is _not_ prefixed with the name of the object, e.g. `"first_name" => { from: ["creator_first_name"], object: "creator" }`
 * nested_type: - the data type of the "value" in the property that maps to the "from" key, if it's not a string (which is the default)
-  - e.g. `{ creator: [{ position: ['Queen'] } }]`
+  ```
+  [{
+      creator: {
+          position: ['Queen']
+      }
+  }]
+  ```
 
 ## Default field mapping
 
