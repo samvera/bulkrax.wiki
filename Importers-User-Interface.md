@@ -3,10 +3,10 @@
 ## Index page
 
 This page details information about existing importers. Per row there are 4 clickable options:
-- Name: takes you to the importer show page
-- Info icon (i): takes you to the importer show page
-- Edit icon (pencil): takes you to the importer edit page
-- Delete icon (x): deletes the importer
+* Name: takes you to the importer show page
+* Info icon (i): takes you to the importer show page
+* Edit icon (pencil): takes you to the importer edit page
+* Delete icon (x): deletes the importer
 
 ## Creating a new Importer
 
