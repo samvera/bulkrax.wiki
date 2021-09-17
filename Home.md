@@ -11,7 +11,7 @@
 * [Troubleshooting](https://github.com/samvera-labs/bulkrax/wiki/Troubleshooting)
 
 **The exporters:**
-* The CSV Exporter - coming soon
+* [CSV Exporter](https://github.com/samvera-labs/bulkrax/wiki/CSV-Exporter)
 
 **Machine interfaces:**
 * [JSON API](https://github.com/samvera-labs/bulkrax/wiki/JSON-API)
