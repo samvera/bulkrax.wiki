@@ -1,5 +1,3 @@
-# Bulkrax Configuration
-
 Bulkrax has a range of configuration options. Once the Bulkrax installation has been run (`rails g bulkrax:install`), a configuration file will be added at the following location:
 
 ```
@@ -49,16 +47,25 @@ end
 
 ## System Identifier Field
 
-In Bulkrax, the system_identifier_field is set within the configuration to an existing Hyrax field. This field will be used to store the import identifier or the Work or Collection. When the import runs, it checks whether a Work or Collection already exists with that identifier, and if so, it updates that existing item. If it does not, then a new item is created.
+In Bulkrax, the system_identifier_field must exist. This field will be used to store the import identifier or the Work or Collection. When the import runs, it checks whether a Work or Collection already exists with that identifier, and if so, it updates that existing item. If it does not, then a new item is created.
 
-The default system_identifier_field is set to 'source'. This can be changed in the local application as follows:
+There are two ways to set the field:
 
-```
-Bulkrax.setup do | config |
-  # Use the identifier field (note: identifier must be available on works and collections).
-  config.system_identifier_field = 'identifier'
-end
-```
+- Use an existing Hyrax field
+  - The default `system_identifier_field` is set to 'source'. This can be changed in the local application as follows:
+
+  ```
+  Bulkrax.setup do | config |
+    # Use the identifier field (note: identifier must be available on all works and collections).
+    config.system_identifier_field = 'identifier'
+  end
+  ```
+
+- Allow Bulkrax to create the `system_identifier_field`
+  - If there isn't a field that's available across all Works and Collections, Bulkrax can make a custom field. An example of how this can be changed in the local application as follows:
+  ```
+  config.fill_in_blank_source_identifiers = ->(obj, index) { "#{Site.instance.account.name}-#{obj.importerexporter.id}-#{index}" }
+  ```
 
 ## Default work type
 
@@ -81,7 +88,7 @@ Bulkrax.setup do | config |
 end
 ```
 
-## Collection field mapping
+## Collection field mapping **
 
 The field in the incoming import data to use to identify a collection. This is set per Entry. By default it is configured for the CSV::Entry only and is set to look for a column called 'collection. It is NOT used by the OAI entries and so does not need setting for those.
 
@@ -119,32 +126,30 @@ For example, in the example given below `imported_work_1` will become a child of
 Field mappings are used to set up mappings from the import (the source / from) data to the repository (the destination). Field mappings are set on a per parser basis. The following shows the default mapping for the OaiDcParser:
 
 ```
-  config.field_mappings = {
-    "Bulkrax::OaiDcParser" => {
-      "contributor" => { from: ["contributor"] },
-      "creator" => { from: ["creator"] },
-      "date_created" => { from: ["date"] },
-      "description" => { from: ["description"] },
-      "identifier" => { from: ["identifier"] },
-      "language" => { from: ["language"], parsed: true },
-      "publisher" => { from: ["publisher"] },
-      "related_url" => { from: ["relation"] },
-      "rights_statement" => { from: ["rights"] },
-      "license" => { from: ["license"], split: '\|' }, # some characters may need to be escaped
-      "source" => { from: ["source"] },
-      "subject" => { from: ["subject"], parsed: true },
-      "title" => { from: ["title"] },
-      "resource_type" => { from: ["type"], parsed: true },
-      "remote_files" => { from: ["thumbnail_url"], parsed: true }
-    }
-  }
+config.field_mappings['Bulkrax::OaiDcParser'] = {
+  "contributor" => { from: ["contributor"] },
+  "creator" => { from: ["creator"] },
+  "date_created" => { from: ["date"] },
+  "description" => { from: ["description"] },
+  "identifier" => { from: ["identifier"] },
+  "language" => { from: ["language"], parsed: true },
+  "publisher" => { from: ["publisher"] },
+  "related_url" => { from: ["relation"] },
+  "rights_statement" => { from: ["rights"] },
+  "license" => { from: ["license"], split: '\|' }, # some characters may need to be escaped
+  "source" => { from: ["source"] },
+  "subject" => { from: ["subject"], parsed: true },
+  "title" => { from: ["title"] },
+  "resource_type" => { from: ["type"], parsed: true },
+  "remote_files" => { from: ["thumbnail_url"], parsed: true }
+}
 ```
 
 Each Parser is represented by a data hash containing the destination field as the key, and a data hash as the value. The following keys may be used in the data hash:
 
 * from: - supply an Array of source data field names to map to the given key
-* parsed: - if set to true, use the corresponding parse method on the given data
-* split: - if set to true, split on semi-colon (;) or pipe (|). Otherwise, supply a string containing a split character, or a regex for more complex patters.
+* parsed: - if set to true, use the corresponding parse method, found in "app/matchers/bulkrax/application_matcher.rb", on the given data
+* split: - if set to true, split on semi-colon (;) or pipe (|). Otherwise, supply a string containing a split character, or a regex for more complex patters. _Note: semicolons are valid characters in a url. When supplying multiple url's for this key, use the pipe as the separator in the csv._
 * if: - advanced use only, supply an Array containing two items - a method name (a string) in the first position and a regexp (as a string) in the second position. A common use case for this key is extracting only URLs from a field with `if: ['match?', /http(s{0,1}):\/\//]`.
 * excluded: - if set to true, this field will not be processed; if omitted, the field *will* be processed if it matches a field in the destination
 
@@ -153,49 +158,60 @@ Each Parser is represented by a data hash containing the destination field as th
 ```
   # Let's change the mapping for the contributor field on OaiDcParser
   #   supply 'Bulkrax::OaiDcParser' as the first key, and ['contributor'] as the second
-  config.field_mappings['Bulkrax::OaiDcParser']['contributor'] =
-    {
-      # map data from the publisher and contributor fields in the OAI record to 'contriburor' in Hyrax
-      from: ['publisher', 'contributor'],
-      # run the parse_contributor method on the data (this method MUST exist in the Bulkrax::ApplicationMatcher or      
-      #   Bulkrax::OaiMatcher classes) - HINT: this method doesn't currently exist so would need adding locally.
-      parsed: true,
-      # split the data on the '--' separator (so 'personA--personB' would create two contributors - personA and 
-      #   personB)
-      split: '--'
-    }
+  config.field_mappings['Bulkrax::OaiDcParser']['contributor'] = {
+    # map data from the publisher and contributor fields in the OAI record to 'contributor' in Hyrax
+    from: ['publisher', 'contributor'],
+    # run the parse_contributor method on the data (this method MUST exist in the Bulkrax::ApplicationMatcher or      
+    #   Bulkrax::OaiMatcher classes) - HINT: this method doesn't currently exist so would need adding locally.
+    parsed: true,
+    # split the data on the '--' separator (so 'personA--personB' would create two contributors - personA and 
+    #   personB)
+    split: '--'
+  }
 
   # Let's exclude the publisher field now the data is going into contributor
   config.field_mappings['Bulkrax::OaiDcParser']['publisher'] = { excluded: true }
 ```
 
 ### Mapping from objects
+- If the models in your app allow for objects to be stored, the `object` property must be set in the field mapping
 - The `from` field should not be numerated, even if the header is. The code will handle numerated and non numerated column headers.
 
-```
-  config.field_mappings = {
-    "Bulkrax::YOUR-PARSER" => {
-      ...,
-      "creator_first_name" => { from: ["creator_first_name"], object: "creator" },
-      "creator_last_name" => { from: ["creator_last_name"], object: "creator" },
-      "position" => { from: ["creator_position"], object: "creator", nested_type: 'Array' },
+Sample CSV:
+| creator_first_name_1 | creator_last_name_1 | creator_position_1 | creator_first_name_2 |
+| --- | --- | --- | --- |
+| Aaliyah | Haughton | Queen | Ruth |
+
+``` ruby
+# Example of the field mapping
+config.field_mappings['Bulkrax::YOUR-PARSER'] = {
+  ...,
+  'creator_first_name' => { from: ['creator_first_name'], object: 'creator' },
+  'creator_last_name' => { from: ['creator_last_name'], object: 'creator' },
+  'position' => { from: ['creator_position'], object: 'creator', nested_type: 'Array' },
+}
+
+# Example of the model after the import
+Model = {
+  id: 1234,
+  creator: [
+    {
+      creator_first_name: 'Aaliyah',
+      creator_last_name: 'Haughton',
+      position: ['Queen']
+    }, {
+      creator_first_name: 'Ruth'
     }
-  }
+  ]
+}
 ```
 
 Data hash:
-* from: - supply an Array of source data field names to map to the given key
-* object: - if the "from" key belongs to another object, supply the name of that object. The parser can handle two object situations:
+* from: - supply an Array of source data field names to map from the csv to the given key
+* object: - if the "from" value is a property on an object, supply the name of that object. The parser can handle two object situations:
   - The key is prefixed with the name of the object, e.g. `"creator_first_name" => { from: ["creator_first_name"], object: "creator" }`
   - The key is _not_ prefixed with the name of the object, e.g. `"first_name" => { from: ["creator_first_name"], object: "creator" }`
 * nested_type: - the data type of the "value" in the property that maps to the "from" key, if it's not a string (which is the default)
-  ```
-  [{
-      creator: {
-          position: ['Queen']
-      }
-  }]
-  ```
 
 ## Default field mapping
 
