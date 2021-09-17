@@ -1,5 +1,5 @@
 **Using Bulkrax:**
-* [Importers-User-Interface](https://github.com/samvera-labs/bulkrax/wiki/Importers-User-Interface)
+* [Importers User Interface](https://github.com/samvera-labs/bulkrax/wiki/Importers-User-Interface)
 * [Exporters User Interface](https://github.com/samvera-labs/bulkrax/wiki/Exporters-User-Interface)
 * [Configuring Bulkrax](https://github.com/samvera-labs/bulkrax/wiki/Configuring-Bulkrax)
 * [Customizing Bulkrax](https://github.com/samvera-labs/bulkrax/wiki/Customizing-Bulkrax)
