@@ -1,13 +1,13 @@
 Bulkrax can import from a CSV file that follows the following guidelines.
 
-# Required fields
+# Required fields **
 
 * The CSV MUST have a header row to uniquely identify the record.
 * This header row MUST have a field representing the `source_identifier`, containing a _**unique**_ identifier for the item. (refer to the below for more detail)
 * The CSV MUST have a `title` column
 * There MUST be something in the field representing the `source_identifier` and `title` for all works
 
-## Source Identifier
+## Source Identifier **
 
 In Bulkrax, the `source_identifier` must exist. This field will be used to store the import identifier or the Work or Collection. When the import runs, it checks whether a Work or Collection already exists with that identifier, and if so, it updates that existing item. If it does not, then a new item is created.
 
@@ -64,7 +64,7 @@ If your csv has a single header with multiple values instead:
 | --- | --- | --- |
 | Aaliyah; Ruth | Haughton | Queen |
 
-# Collections
+# Collections **
 
 A column headed `collection` will be used to define which collection imported works should be added to. However, the collection will need to already exist in the app.
 
