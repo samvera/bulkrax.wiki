@@ -1,6 +1,4 @@
-# Troubleshooting
-
-Whilst Errors with Entry build are logged against the db record, erorrs for the Importer are not (yet, this work is imminent). 
+Whilst Errors with Entry build are logged against the db record, errors for the Importer are not (yet, this work is imminent). 
 
 The following can be run in the `rails console` to help figure out the status of an Importer.
 
@@ -57,9 +55,4 @@ The following can be run in the `rails console` to help figure out the status of
 #  the build method will run this
 #  running directly like this will surface errors from Fedora/Hyrax for easier troubleshooting
 > e.factory.run
-
-
-
-
-
 ```
