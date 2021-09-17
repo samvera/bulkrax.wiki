@@ -31,8 +31,8 @@ This page details information about existing importers. Per row there are 5 clic
 ## Saving the Exporter
 
 Two options are presented:
-* Create and Export: create the exporter and run the export.
-* Create: create the exporter but do not run the export at this time.
+* **Create and Export**: create the exporter and run the export.
+* **Create**: create the exporter but do not run the export at this time.
 
 # Updating an existing Exporter
 
@@ -40,5 +40,5 @@ Choose 'edit' to update an existing Exporter. Fields in the importer form will b
 
 ## Saving the Updated Exporter
 
-* Update Exporter: Only update the values in the exporter form. Do not create a new csv.
-* Update and Re-Export All Items: Update the values in the exporter form and create a new csv based on the updated values.
+* **Update Exporter**: Only update the values in the exporter form. Do not create a new csv.
+* **Update and Re-Export All Items**: Update the values in the exporter form and create a new csv based on the updated values.
