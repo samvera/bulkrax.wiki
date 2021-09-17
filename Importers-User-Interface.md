@@ -1,6 +1,4 @@
-# Bulkrax User Interface - Importers
-
-## Index page
+# Index page
 
 This page details information about existing importers. Per row there are 4 clickable options:
 * Name: takes you to the importer show page
@@ -8,9 +6,9 @@ This page details information about existing importers. Per row there are 4 clic
 * Edit icon (pencil): takes you to the importer edit page
 * Delete icon (x): deletes the importer
 
-## Creating a new Importer
+# Creating a new Importer
 
-### Base options
+## Base options
 
 * Name: A free-text name for the Import. This field is required.
 * Administrative Set: A Hyrax Admin Set chosen from the provided drop-down. This field is required.
@@ -18,22 +16,30 @@ This page details information about existing importers. Per row there are 4 clic
 * Limit: If a number is provided, only that number of items are imported. This can be used to perform a small test import prior to a full import. If the value is 0 or blank, all items are imported.
 * Parser: The Import Parser, eg. CSV, Bagit, XML or OAI-PMH, to use for the import, chosen from the provided drop-down. This field is required. The list of parsers that appear in the drop-down is configurable, please see the [Configuration Guide](https://github.com/samvera-labs/bulkrax/wiki/Configuration) for further information. 
 
-### Parser-specific options
+## Parser-specific options
 
 Each parser has a set of fields that are drawn on the form on choosing the parser. The help text on the form should provide guidance on the use of those fields. If it doesn't, please create an [issue](https://github.com/samvera-labs/bulkrax/issues) or submit a Pull Request with improved help text.
 
-### Saving the Importer
+## Saving the Importer
 
 Three options are presented:
 * Create and Validate: create the importer and run a 'validate_only' import - this option simulates an import but does not create any Works or Collections in Hyrax. It allows you to check for errors, to check metadata mappings and any other configured options prior to continuing to a full import run.
 * Create and Import: create the importer and run the import.
 * Create: create the importer but do not run the import at this time.
 
-## Updating an existing Importer
+# Updating an existing Importer
 
 Choose 'edit' to update an existing Importer. Fields in the importer form will be presented with the previous data and can be updated.
 
-### Saving the Updated Importer
+## Add CSV File to Import
+Choose between the following options:
+- Use the import path to upload the same version of the csv that was used when this importer was created or last updated
+- Upload a csv from your computer
+
+## Add Files to Import
+Choose cloud files to upload. The filenames must be unique, and the filenames must be referenced in a column called 'file' in the accompanying CSV file.
+
+## Saving the Updated Importer
 
 Four options are presented in a modal, once you click the "Update Importer" button:
 * Update Importer: Only update the values in the importer form. Do not update metadata or files for any works or collections.
