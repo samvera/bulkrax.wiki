@@ -1,10 +1,3 @@
-## Table of Contents
-  * [Configuration](#configuration)
-  * [Local Metadata Processing](#local-metadata-processing)
-  * [Local Overrides](#local-overrides)
-  * [Custom Parsers and Entries](#custom-parsers-and-entries)
-----
-
 # Configuration
 
 Please see the [Configuration](https://github.com/samvera-labs/bulkrax/wiki/Configuration) guide for how to customize Bulkrax through configuration.
@@ -51,7 +44,7 @@ For common formats we encourage contributions to Bulkrax. The following guide is
 
 Before continuing, please read about the [Anatomy of Bulkrax](Anatomy).
 
-### Creating an Entry
+## Creating an Entry
 
 eg. app/models/bulkrax/foo_entry.rb
 
@@ -79,7 +72,7 @@ Notes:
 * If subclassing an exiting Entry, some of the listed methods may not need to be overridden.
 * If supporting collections, an accompanying Collection Entry is required (eg. FooCollectionEntry.rb) and `.collections_created?` and `find_or_create_collection_ids` will be needed on FooEntry.
 
-### Creating a Parser
+## Creating a Parser
 
 eg. app/parsers/bulkrax/foo_parser.rb
 
@@ -104,7 +97,7 @@ Notes:
 * collection_entry_class is only required If supporting collections
 * The Parser and Entry do not have to have the same base name (eg. BagitImporter can import CSVEntry or RDFEntry)
 
-### Creating a Matcher
+## Creating a Matcher
 
 eg. app/matchers/bulkrax/FooMatcher.rb
 
@@ -115,7 +108,7 @@ A Matcher is not required. Create a Matcher if specific parsing behaviour is req
 
 ApplicationMatcher is a complete class, no methods are required on a sub-class. Override / add any methods needed for parsing the entry data.
 
-### Creating a field partial
+## Creating a field partial
 
 eg. app/views/bulkrax/importers/_foo_fields.html.erb or app/views/bulkrax/exporters/_foo_fields.html.erb
 
@@ -123,7 +116,7 @@ The field partial defines fields specific to the Parser which will be displayed 
 
 **Note:** If the field partial isn't showing up on the page when selecting the newly created parser in the dropdown, try running the following command in the terminal and refreshing the page: `docker-compose exec rm -r tmp/cache/*`
 
-### Configure your Parser and Entry
+## Configure your Parser and Entry
 
 In Bulkrax
 
