@@ -1,16 +1,15 @@
+## Table of Contents
+  * [Configuration](#configuration)
+  * [Local Metadata Processing](#local-metadata-processing)
+  * [Local Overrides](#local-overrides)
+  * [Custom Parsers and Entries](#custom-parsers-and-entries)
+----
 
-# Customizing Bulkrax
-
-1. Configuration
-2. Local Metadata Processing
-3. Local Overrides
-4. Custom Parsers and Entries
-
-## Configuration
+# Configuration
 
 Please see the [Configuration](https://github.com/samvera-labs/bulkrax/wiki/Configuration) guide for how to customize Bulkrax through configuration.
 
-## Local Metadata Processing
+# Local Metadata Processing
 
 When you run the bulkrax install (`rails g bulkrax:install`), a file called `has_local_processing.rb` is written to `app/models/concerns/bulkrax`.
 
@@ -40,11 +39,11 @@ I can override the title using `.add_local` like so:
 	end
 ```
 
-## Local Overrides
+# Local Overrides
 
 Where overrides through `.has_local_processing` do not suffice (for example, to override parser, rather than entry, behavior), there are various mechanisms for overriding that can be used to alter the behaviour of specific methods. For example `class_eval` or `prepend` can be used during load time to alter specific code.
 
-## Custom Parsers and Entries
+# Custom Parsers and Entries
 
 Bulkrax comes with a small (and growing) set of Parsers and Entries, but there will inevitably be time where support for a different format is needed.
 
