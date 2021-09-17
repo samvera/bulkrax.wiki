@@ -1,18 +1,18 @@
 **Using Bulkrax:**
-* [Importers User Interface](Bulkrax-User-Interface---Importers)
-* [Exporters User Interface](Bulkrax-User-Interface---Exporters)
-* [Configuring Bulkrax](Configuration)
-* [Customizing Bulkrax](Customizing)
-* [Troubleshooting](Troubleshooting)
+* [Importers-User-Interface](https://github.com/samvera-labs/bulkrax/wiki/Importers-User-Interface)
+* [Exporters User Interface](https://github.com/samvera-labs/bulkrax/wiki/Exporters-User-Interface)
+* [Configuring Bulkrax](https://github.com/samvera-labs/bulkrax/wiki/Configuring-Bulkrax)
+* [Customizing Bulkrax](https://github.com/samvera-labs/bulkrax/wiki/Customizing-Bulkrax)
+* [Troubleshooting](https://github.com/samvera-labs/bulkrax/wiki/Troubleshooting)
 
 **The importers:**
-* [The CSV Importer](CSV-Importer)
-* [The Bagit Importer](BagIt-Importer)
-* [Troubleshooting](Troubleshooting)
+* [CSV Importer](https://github.com/samvera-labs/bulkrax/wiki/CSV-Importer)
+* [Bagit Importer](https://github.com/samvera-labs/bulkrax/wiki/BagIt-Importer)
+* [Troubleshooting](https://github.com/samvera-labs/bulkrax/wiki/Troubleshooting)
 
 **The exporters:**
 * The CSV Exporter - coming soon
 
 **Machine interfaces:**
-* [JSON API](JSON-API)
-* [Command Line Interface](CLI)
+* [JSON API](https://github.com/samvera-labs/bulkrax/wiki/JSON-API)
+* [Command Line Interface](https://github.com/samvera-labs/bulkrax/wiki/CLI)
