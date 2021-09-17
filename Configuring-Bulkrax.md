@@ -66,6 +66,10 @@ There are two ways to set the field:
   ```
   config.fill_in_blank_source_identifiers = ->(obj, index) { "#{Site.instance.account.name}-#{obj.importerexporter.id}-#{index}" }
   ```
+  - You will also need to add the following to "app/indexers/shared_indexer" in your local app
+  ```
+  solr_doc[Solrizer.solr_name('bulkrax_identifier', :facetable)] = object.bulkrax_identifier
+  ```
 
 ## Default work type
 
