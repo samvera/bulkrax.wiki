@@ -1,5 +1,13 @@
 # Bulkrax User Interface - Importers
 
+## Index page
+
+This page details information about existing importers. Per row there are 4 clickable options:
+- Name: takes you to the importer show page
+- Info icon (i): takes you to the importer show page
+- Edit icon (pencil): takes you to the importer edit page
+- Delete icon (x): deletes the importer
+
 ## Creating a new Importer
 
 ### Base options
@@ -17,9 +25,9 @@ Each parser has a set of fields that are drawn on the form on choosing the parse
 ### Saving the Importer
 
 Three options are presented:
-* Create: create the importer but do not run the import at this time.
 * Create and Validate: create the importer and run a 'validate_only' import - this option simulates an import but does not create any Works or Collections in Hyrax. It allows you to check for errors, to check metadata mappings and any other configured options prior to continuing to a full import run.
 * Create and Import: create the importer and run the import.
+* Create: create the importer but do not run the import at this time.
 
 ## Updating an existing Importer
 
@@ -27,9 +35,10 @@ Choose 'edit' to update an existing Importer. Fields in the importer form will b
 
 ### Saving the Updated Importer
 
-Three options are presented:
-* Update Importer: Update the importer but do not re-run the import at this time.
-* Update and Re-Import (update metadata only): Re-run the importer, update all metadata and add any new files to those already added. This option is likely to be the most common option needed. It will re-run the metadata creation and update all works. If new files are included those will be added alongside any that were added to the works previously. Note: if new versions of existing files are added, they too will be added alongside any that were added to the works previously. In such cases the replace files option, described below, should be used.
-* Update and Re-Import (update metadata and replace files): Re-run the importer, delete all files from the imported works and add new files from the current configuration.
+Four options are presented in a modal, once you click the "Update Importer" button:
+* Update Importer: Only update the values in the importer form. Do not update metadata or files for any works or collections.
+* Update Metadata: Update the values in the importer form and update the metadata for all works. Do not update any files.
+* Update Metadata and Files: Update the values in the importer form and update the metadata and files for all works. Creates new versions of the files and retains the old versions.
+* Update and Replace Files: Update the values in the importer form and update the metadata. Completely removes all files attached to works for this importer and recreates the files from scratch.
  
 Please note, options for OAI-PMH are slightly different.
