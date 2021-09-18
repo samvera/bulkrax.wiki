@@ -5,11 +5,11 @@ Bulkrax can import from a CSV file that follows the following guidelines.
 * The CSV MUST have a header row to uniquely identify the record.
 * This header row MUST have a field representing the `source_identifier`, containing a _**unique**_ identifier for the item. (refer to the below for more detail)
 * The CSV MUST have a `title` column
-* There MUST be something in the field representing the `source_identifier` and `title` for all works
+* There MUST be something in the field representing the `source_identifier` and `title` for all works (unless you are auto generating source_identifiers)
 
 ## Source Identifier **
 
-In Bulkrax, the `source_identifier` must exist. This field will be used to store the import identifier or the Work or Collection. When the import runs, it checks whether a Work or Collection already exists with that identifier, and if so, it updates that existing item. If it does not, then a new item is created.
+In Bulkrax, a field representing the `source_identifier` must exist. This field will be used for the import identifier of the Work or Collection. When the import runs, it checks whether a Work or Collection already exists with that identifier, and if so, it updates that existing item. If it does not, then a new item is created.
 
 There are two ways to set the field:
 
@@ -18,7 +18,7 @@ There are two ways to set the field:
   Bulkrax.setup do | config |
     # Use the doi field (note: doi must be available on all works and collections).
     config.field_mappings['Bulkrax::CsvParser'] = {
-      'doi' => { from: ['doi'], source_identifier: true }
+      'bulkrax_identifier' => { from: ['original_identifier'], source_identifier: true }
     }
   end
   ```
@@ -28,7 +28,7 @@ There are two ways to set the field:
   ```
     config.fill_in_blank_source_identifiers = ->(obj, index) { "#{Site.instance.account.name}-#{obj.importerexporter.id}-#{index}" }
     config.field_mappings['Bulkrax::CsvParser'] = {
-      'bulkrax_identifier' => { from: ['bulkrax_identifier'], source_identifier: true }
+      'bulkrax_identifier' => { from: ['original_identifier'], source_identifier: true }
     }
   ```
   - You will also need to add the following to "app/indexers/shared_indexer" in your local app
@@ -66,7 +66,7 @@ If your csv has a single header with multiple values instead:
 
 # Collections **
 
-A column headed `collection` will be used to define which collection imported works should be added to. However, the collection will need to already exist in the app.
+A column headed `collection` will be used to define which collection imported works should be added to. works are added to collections based on the collection's source_identifier, which would be provided in the `collection` field on the csv. To create a new collection, put the title in the `collection` field.
 
 Multiple collections can be supplied.
 
