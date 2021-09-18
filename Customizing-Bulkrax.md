@@ -50,19 +50,19 @@ eg. app/models/bulkrax/foo_entry.rb
 
 The Entry class:
 * MUST inherit from Bulkrax::Entry
-* MAY inherit from a subclass of Bulkrax::Entry
+* OPTIONALLY inherit from a subclass of Bulkrax::Entry
 
 For import:
 * MUST implement self.fields_from_data(data)
 * MUST implement self.read_data(path)
 * MUST implement self.data_for_entry(data, path = nil)
-* MAY implement self.collection_field
-* MAY implement self.children_field
-* MAY implement self.matcher_class
+* OPTIONALLY implement self.collection_field
+* OPTIONALLY implement self.children_field
+* OPTIONALLY implement self.matcher_class
 * MUST implement record
 * MUST implement build_metadata
-* MAY implement collections_created?
-* MAY implement find_or_create_collection_ids
+* OPTIONALLY implement collections_created?
+* OPTIONALLY implement find_or_create_collection_ids
 
 For export:
 * MUST implement build_export_metadata
@@ -78,7 +78,7 @@ eg. app/parsers/bulkrax/foo_parser.rb
 
 The Parser class:
 * MUST inherit from Bulkrax::ApplicationParser
-* MAY inherit from a subclass of Bulkrax::ApplicationParser
+* OPTIONALLY inherit from a subclass of Bulkrax::ApplicationParser
 * MUST implement entry_class
 * MUST implement collection_entry_class
 * MUST implement records(opts = {})
@@ -86,10 +86,10 @@ The Parser class:
 * MUST implement create_works
 * MUST implement setup_export_file (if export_supported?)
 * MUST implement write_files (if export_supported?)
-* MAY implement valid_import? (default: true)
-* MAY implement total (default: 0)
-* MAY implement self.export_supported? (default: false)
-* MAY implement self.import_supported? (default: true)
+* OPTIONALLY implement valid_import? (default: true)
+* OPTIONALLY implement total (default: 0)
+* OPTIONALLY implement self.export_supported? (default: false)
+* OPTIONALLY implement self.import_supported? (default: true)
 
 Notes:
 * Refer to the Bulkrax codebase for documentation on the purpose of each method.
@@ -104,7 +104,7 @@ eg. app/matchers/bulkrax/FooMatcher.rb
 A Matcher is not required. Create a Matcher if specific parsing behaviour is required for the new Entry.
 
 * MUST inherit from Bulkrax::ApplicationMatcher
-* MAY inherit from a subclass of Bulkrax::ApplicationMatcher
+* OPTIONALLY inherit from a subclass of Bulkrax::ApplicationMatcher
 
 ApplicationMatcher is a complete class, no methods are required on a sub-class. Override / add any methods needed for parsing the entry data.
 
