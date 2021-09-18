@@ -45,31 +45,31 @@ Bulkrax.setup do | config |
 end
 ```
 
-## System Identifier Field **
+## Work Identifier Fields **
 
-In Bulkrax, the system_identifier_field must exist. This field will be used to store the import identifier or the Work or Collection. When the import runs, it checks whether a Work or Collection already exists with that identifier, and if so, it updates that existing item. If it does not, then a new item is created.
+In Bulkrax, the work identifier must exist. This field will be used to store the source identifier for the Work or Collection. When the import runs, it checks whether a Work or Collection already exists with that identifier, and if so, it updates that existing item. If it does not, then a new item is created.
 
 There are two ways to set the field:
 
 - Use an existing Hyrax field
-  - The default `system_identifier_field` is set to 'source'. This can be changed in the local application as follows:
+  - The default `work_identifier` is set to 'source'. This can be changed in the local application by setting the source identifier in the mappings:
 
   ```
   Bulkrax.setup do | config |
     # Use the identifier field (note: identifier must be available on all works and collections).
-    config.system_identifier_field = 'identifier'
+    config.field_mappings['Bulkrax::OaiDcParser'] = {
+      "source" => { from: ["source_identifier"], source_identifier: true }
+    end
   end
   ```
 
-- Allow Bulkrax to create the `system_identifier_field`
-  - If there isn't a field that's available across all Works and Collections, Bulkrax can make a custom field. An example of how this can be changed in the local application as follows:
+- Allow Bulkrax to generate the `source_identifier`
+  - If there isn't a unique field that's available to import across all Works and Collections, Bulkrax can generate a custom value. An example of how this can be changed in the local application as follows:
   ```
   config.fill_in_blank_source_identifiers = ->(obj, index) { "#{Site.instance.account.name}-#{obj.importerexporter.id}-#{index}" }
   ```
-  - You will also need to add the following to "app/indexers/shared_indexer" in your local app
-  ```
-  solr_doc[Solrizer.solr_name('bulkrax_identifier', :facetable)] = object.bulkrax_identifier
-  ```
+
+note: Site.instance.account.name is only used for Hyku and should be removed for Hyrax setups.
 
 ## Default work type
 
