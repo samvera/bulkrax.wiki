@@ -55,6 +55,17 @@ The default way to handle a field with multiple values is to have numerated head
 | --- | --- | --- | --- |
 | Aaliyah | Haughton | Queen | Ruth |
 
+``` ruby
+# Example of the field mapping
+config.field_mappings['Bulkrax::CsvParser'] = {
+  ...,
+  'creator_first_name' => { from: ['creator_first_name'], object: 'creator' },
+  'creator_last_name' => { from: ['creator_last_name'], object: 'creator' },
+  'position' => { from: ['creator_position'], object: 'creator', nested_type: 'Array' },
+}
+```
+
+
 ## Join
 If your csv has a single header with multiple values instead:
   - the "join" property must be set in the field mapping
@@ -63,6 +74,16 @@ If your csv has a single header with multiple values instead:
 | creator_first_name | creator_last_name | creator_position |
 | --- | --- | --- |
 | Aaliyah; Ruth | Haughton | Queen |
+
+``` ruby
+# Example of the field mapping
+config.field_mappings['Bulkrax::CsvParser'] = {
+  ...,
+  'creator_first_name' => { from: ['creator_first_name'], object: 'creator', join: true },
+  'creator_last_name' => { from: ['creator_last_name'], object: 'creator' },
+  'position' => { from: ['creator_position'], object: 'creator', nested_type: 'Array' },
+}
+```
 
 # Collections **
 
