@@ -1,6 +1,6 @@
 # Configuration
 
-Please see the [Configuration](https://github.com/samvera-labs/bulkrax/wiki/Configuration) guide for how to customize Bulkrax through configuration.
+Please see the [Configuring Bulkrax](https://github.com/samvera-labs/bulkrax/wiki/Configuring-Bulkrax) guide for how to customize Bulkrax through configuration.
 
 # Local Metadata Processing
 
