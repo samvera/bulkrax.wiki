@@ -132,3 +132,6 @@ bin/importer --importer_id 1
 ### --auth_token
 * Authentication token. Required for JSON requests only.
 * required: **true**
+
+### --port
+* Port to use in http request. Defaults to 80. May need to set to 3000 when running in the development environment
