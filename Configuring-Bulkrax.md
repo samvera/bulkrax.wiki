@@ -109,6 +109,82 @@ end
 
 ## Parent child field mapping
 
+#### _Replace this section with the following once https://github.com/samvera-labs/bulkrax/pull/371 is merged:_ 
+
+<details><summary>Replacement text</summary>
+
+### _These config options are not available until https://github.com/samvera-labs/bulkrax/pull/371 is merged and a release is cut, except if you're specifically targeting the `main` branch in your Gemfile_
+
+## Parent-child relationship field mappings
+
+Mappings: `related_children_field_mapping`, `related_parents_field_mapping`
+
+The fields in the incoming import data used to identify a parent-child relationship. These are set per Entry. Both mappings accept IDs as well as [Bulkrax source_identifiers](#work-identifier-fields-). 
+
+#### `related_children_field_mapping`
+
+By default, the `related_children_field_mapping` is not configured at all. 
+
+**Examples (CSV):** 
+
+In these examples, `Work One` will become a child of `Work Two` 
+
+```ruby
+Bulkrax.setup do |config|
+  # Using a column called 'children' 
+  config.related_children_field_mapping = {
+    'Bulkrax::CsvEntry' => 'children'
+  } 
+end
+```
+
+_Using `source_identifier`_
+
+| source_identifier | title | children |
+|---|---|---|
+| imported_work_1 | Work One |  |
+| imported_work_2 | Work Two | imported_work_1 |
+
+_Using `id`_
+
+| id | title | children |
+|---|---|---|
+| abc123 | Work One |  |
+| def456 | Work Two | abc123 |
+
+#### `related_parents_field_mapping`
+
+By default, the `related_parents_field_mapping` is configured to use `collection_ids` on CSV imports _only_.
+
+**Example (CSV):** 
+
+In this example, `Work One` will become a parent of `Work Two` 
+
+```ruby
+Bulkrax.setup do |config|
+  # Using a column called 'parents' 
+  config.related_parents_field_mapping = {
+    'Bulkrax::CsvEntry' => 'parents'
+  } 
+end
+```
+
+_Using `source_identifier`_
+
+| source_identifier | title | parents |
+|---|---|---|
+| imported_work_1 | Work One |  |
+| imported_work_2 | Work Two | imported_work_1 |
+
+_Using `id`_
+
+| id | title | parents |
+|---|---|---|
+| abc123 | Work One |  |
+| def456 | Work Two | abc123 |
+
+</details>
+
 The field in the incoming import data to use to identify a parent-child relationship. This is set per Entry. By default it is not configured at all. Configuring this will use the identifier found in the given field (eg. a column in a CSV file) to look for an existing Work or Collection resource and add the current record as a child of that resource.
 
 ```
