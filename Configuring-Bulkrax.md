@@ -107,15 +107,9 @@ Bulkrax.setup do | config |
 end
 ```
 
-## Parent child field mapping
-
-#### _Replace this section with the following once https://github.com/samvera-labs/bulkrax/pull/371 is merged:_ 
-
-<details><summary>Replacement text</summary>
-
-### _These config options are not available until https://github.com/samvera-labs/bulkrax/pull/371 is merged and a release is cut, except if you're specifically targeting the `main` branch in your Gemfile_
-
 ## Parent-child relationship field mappings
+
+### _These configuration options are currently available if you are targeting the `main` branch and will officially be available in version 2. If running version 1.0.2 or before, see the "Old Documentation" dropdown at the end of this section_
 
 Mappings: `related_children_field_mapping`, `related_parents_field_mapping`
 
@@ -183,7 +177,11 @@ _Using `id`_
 | abc123 | Work One |  |
 | def456 | Work Two | abc123 |
 
-</details>
+<details><summary>Old Documentation (version 1.0.2 and before)</summary>
+
+### _This configuration option has been replaced with `related_parents_field_mapping` in newer version of Bulkrax_
+
+## Parent child field mapping
 
 The field in the incoming import data to use to identify a parent-child relationship. This is set per Entry. By default it is not configured at all. Configuring this will use the identifier found in the given field (eg. a column in a CSV file) to look for an existing Work or Collection resource and add the current record as a child of that resource.
 
@@ -202,6 +200,8 @@ For example, in the example given below `imported_work_1` will become a child of
 |---|---|---|
 | imported_work_1 | Work One |  |
 | imported_work_2 | Work Two | imported_work_1 |
+
+</details>
 
 ## Field mappings
 
