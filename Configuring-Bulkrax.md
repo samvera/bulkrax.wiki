@@ -115,22 +115,26 @@ Mappings: `related_children_field_mapping`, `related_parents_field_mapping`
 
 The fields in the incoming import data used to identify a parent-child relationship. These are set per Entry. Both mappings accept IDs as well as [Bulkrax source_identifiers](#work-identifier-fields-). 
 
-#### `related_children_field_mapping`
-
-By default, the `related_children_field_mapping` is not configured at all. 
-
-**Examples (CSV):** 
-
-In these examples, `Work One` will become a child of `Work Two` 
+Similarly to [source_identifier](#work-identifier-fields-), these mappings are declared on one of the [field mappings](#field-mappings): 
 
 ```ruby
 Bulkrax.setup do |config|
-  # Using a column called 'children' 
-  config.related_children_field_mapping = {
-    'Bulkrax::CsvEntry' => 'children'
-  } 
+  config.field_mappings = {
+    'Bulkrax::CsvEntry' = {
+      'parents' => { from: ['parents'], related_parents_field_mapping: true },
+      'children' => { from: ['children'], related_children_field_mapping: true },
+    }
+  }
 end
 ```
+
+#### `related_children_field_mapping`
+
+By default, the `related_children_field_mapping` is not configured. 
+
+**Examples (CSV):** 
+
+In these examples, the `related_children_field_mapping` is configured to use the `children` column. `Work One` will become a child of `Work Two` 
 
 _Using `source_identifier`_
 
@@ -148,20 +152,11 @@ _Using `id`_
 
 #### `related_parents_field_mapping`
 
-By default, the `related_parents_field_mapping` is configured to use `collection_ids` on CSV imports _only_.
+By default, the `related_parents_field_mapping` is not configured. 
 
 **Example (CSV):** 
 
-In this example, `Work One` will become a parent of `Work Two` 
-
-```ruby
-Bulkrax.setup do |config|
-  # Using a column called 'parents' 
-  config.related_parents_field_mapping = {
-    'Bulkrax::CsvEntry' => 'parents'
-  } 
-end
-```
+In this example, the `related_parents_field_mapping` is configured to use the `parents` column. `Work One` will become a parent of `Work Two` 
 
 _Using `source_identifier`_
 
