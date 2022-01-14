@@ -94,7 +94,7 @@ end
 
 ## Collection field mapping **
 
-#### _Creating Collections using the `collection_field_mapping` will no longer supported as of version Bulkrax v2. Please configure Bulkrax to use `related_parents_field_mapping` and `related_children_field_mapping` instead._
+#### _Creating Collections using the `collection_field_mapping` will no longer supported as of Bulkrax version 3.0. Please configure Bulkrax to use `related_parents_field_mapping` and `related_children_field_mapping` instead._
 
 The field in the incoming import data to use to identify a collection. This is set per Entry. By default it is configured for the CSV::Entry only and is set to look for a column called 'collection. It is NOT used by the OAI entries and so does not need setting for those.
 
@@ -109,7 +109,7 @@ end
 
 ## Parent-child relationship field mappings
 
-### _These configuration options are currently available if you are targeting the `main` branch and will officially be available in version 2. If running version 1.0.2 or before, see the "Old Documentation" dropdown at the end of this section_
+#### _Version 2.0.0 and later_
 
 Mappings: `related_children_field_mapping`, `related_parents_field_mapping`
 
@@ -172,7 +172,7 @@ _Using `id`_
 | abc123 | Work One |  |
 | def456 | Work Two | abc123 |
 
-<details><summary>Old Documentation (version 1.0.2 and before)</summary>
+<details><summary>Old Documentation (pre-2.0 and before)</summary>
 
 ### _This configuration option has been replaced with `related_parents_field_mapping` in newer version of Bulkrax_
 
