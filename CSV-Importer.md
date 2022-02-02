@@ -134,7 +134,7 @@ The following are required to import File Sets:
 
 - A unique [source_identifier](https://github.com/samvera-labs/bulkrax/wiki/CSV-Importer#source-identifier-) 
 - The value "FileSet" (no spaces) in the configured [model column](https://github.com/samvera-labs/bulkrax/wiki/CSV-Importer#model) 
-- One or more file names in the [file column](https://github.com/samvera-labs/bulkrax/wiki/CSV-Importer#files-location) 
+- One or more file names in the [file column](https://github.com/samvera-labs/bulkrax/wiki/CSV-Importer#supported-fields) 
 - An [identifier for the parent](https://github.com/samvera-labs/bulkrax/wiki/Configuring-Bulkrax#parent-child-relationship-field-mappings) work that the File Set will be assigned to 
   - This identifier could be the Work's Bulkrax `source_identifier` or its ID 
 
