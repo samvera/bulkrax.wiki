@@ -110,7 +110,7 @@ The model column is used to determine the work type. It is not required. In it's
 
 # Importing Files without Metadata
 
-### _This method of importing files is capable of importing files and assigning them to works, but is incapable of assigning metadata to the files themselves_
+#### _This method is capable of importing files and assigning them to works, but is incapable of assigning metadata to the files themselves_
 
 Files will be imported from a column called `file_#`, `file_url_#`  or `remote_files` if they are present.
 
@@ -170,9 +170,24 @@ In Finder, select the CSV and the `files/` folder (`cmd + click` to select multi
 
 ## Importing Files with Metadata
 
-### _This method of importing files is capable of importing files, assigning them to works, and assigning metadata to the files themselves_
+#### _This method is capable of importing files, assigning them to works, and assigning metadata to the files themselves_
 
-Coming soon!
+One or more files can up uploaded into a set that contains metadata. This is referred to as a "File Set". 
+
+The following are required to import File Sets: 
+
+- A unique [source_identifier](https://github.com/samvera-labs/bulkrax/wiki/CSV-Importer#source-identifier-) 
+- The value "FileSet" (no spaces) in the configured [model column](https://github.com/samvera-labs/bulkrax/wiki/CSV-Importer#model) 
+- One or more file names in the [file column](https://github.com/samvera-labs/bulkrax/wiki/CSV-Importer#files-location) 
+- An [identifier for the parent](https://github.com/samvera-labs/bulkrax/wiki/Configuring-Bulkrax#parent-child-relationship-field-mappings) work that the File Set will be assigned to 
+  - This identifier could be the Work's Bulkrax `source_identifier` or its ID 
+
+Example CSV:
+
+| source_identifier | model | file | parent | title | description |
+| ----------------- | ----- | ---- | ------ | ----- | ----------- |
+| work_1 | Work | | | My Work | This is a work |
+| file_set_1 | FileSet | image_1.png | work_1 | My FileSet | This is a file set |
 
 # Configuration and Customization
 
