@@ -106,9 +106,11 @@ Multiple collections can be supplied.
 
 # Model
 
-The model column is used to determine the work type. It is not required. In it's absence, either the field mapping or default_work_type will be used. Read more about these in the [Configuration](Configuration) guide.
+The model column is used to determine the work type. It is not required. In it's absence, either the field mapping or default_work_type will be used. Read more about these in the [Configuration](https://github.com/samvera-labs/bulkrax/wiki/Configuring-Bulkrax#default-work-type) guide.
 
-# Files
+# Importing Files without Metadata
+
+### _This method of importing files is capable of importing files and assigning them to works, but is incapable of assigning metadata to the files themselves_
 
 Files will be imported from a column called `file_#`, `file_url_#`  or `remote_files` if they are present.
 
@@ -164,8 +166,14 @@ _See the [Files Location](#files-location) guide for how to reference the files 
 
 In Finder, select the CSV and the `files/` folder (`cmd + click` to select multiple items), right click, and select Compress. This will create the Zip file that will be imported. 
 
-**NOTE:** The names of the files themselves don't matter, as long as they match what's in the `files` column in the CSV. Likewise, the name of the CSV does not matter. However, the name of the folder containing the files does matter and should be written exactly as "files" (lowercase and plural). Also, the structure of the Zip is important; for example, if you compress a directory containing the CSV and the `files/` folder, it will not import properly. 
+**NOTE:** The names of the files themselves don't matter, as long as they match what's in the `files` column in the CSV. Likewise, the name of the CSV does not matter. However, the name of the folder containing the files does matter and should be written exactly as "files" (lowercase and plural). Also, the structure of the Zip is important; for example, if you compress a directory containing the CSV and the `files/` folder, it will not import properly.
+
+## Importing Files with Metadata
+
+### _This method of importing files is capable of importing files, assigning them to works, and assigning metadata to the files themselves_
+
+Coming soon!
 
 # Configuration and Customization
 
-Please see the [Configuration](Configuration) guide for information on how to configure and customize import. For example, by excluding columns from import, or splitting data on specific delimeters.
+Please see the [Configuration](https://github.com/samvera-labs/bulkrax/wiki/Configuring-Bulkrax) guide for information on how to configure and customize import. For example, by excluding columns from import, or splitting data on specific delimeters.
