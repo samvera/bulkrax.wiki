@@ -108,7 +108,9 @@ Multiple collections can be supplied.
 
 The model column is used to determine the work type. It is not required. In it's absence, either the field mapping or default_work_type will be used. Read more about these in the [Configuration](https://github.com/samvera-labs/bulkrax/wiki/Configuring-Bulkrax#default-work-type) guide.
 
-# Importing Files without Metadata
+# Importing Files
+
+## Method 1
 
 #### _This method is capable of importing files and assigning them to works, but is incapable of assigning metadata to the files themselves_
 
@@ -120,8 +122,34 @@ The `file_url_#` columns will each contain a single URL to a file which will be 
 
 The `remote_files` column will contain one or more URLs to files which will be downloaded and imported. Multiple files can be imported, if separated by a pipe (|). (Semi-colons are valid URL syntax so don't use it as the separator. URLs themselves MUST NOT contain pipes).
 
+## Method 2
 
-## Files Location
+#### _This method is capable of importing files, assigning them to works, and assigning metadata to the files themselves_
+
+One or more files can up uploaded into a set that contains metadata. This is referred to as a "File Set". 
+
+**NOTE:** Currently (as of v2.1), this method _does not support_ the `file_url_#` and `remote_files` columns mentioned in [Method 1](https://github.com/samvera-labs/bulkrax/wiki/CSV-Importer#method-1). Only the `file_#` column is supported. See the [Important Configuration Details](https://github.com/samvera-labs/bulkrax/wiki/CSV-Importer#important-configuration-details) section below for more details on how to use the `file_#` column. 
+
+The following are required to import File Sets: 
+
+- A unique [source_identifier](https://github.com/samvera-labs/bulkrax/wiki/CSV-Importer#source-identifier-) 
+- The value "FileSet" (no spaces) in the configured [model column](https://github.com/samvera-labs/bulkrax/wiki/CSV-Importer#model) 
+- One or more file names in the [file column](https://github.com/samvera-labs/bulkrax/wiki/CSV-Importer#files-location) 
+- An [identifier for the parent](https://github.com/samvera-labs/bulkrax/wiki/Configuring-Bulkrax#parent-child-relationship-field-mappings) work that the File Set will be assigned to 
+  - This identifier could be the Work's Bulkrax `source_identifier` or its ID 
+
+Example CSV:
+
+| source_identifier | model | file | parent | title | description |
+| ----------------- | ----- | ---- | ------ | ----- | ----------- |
+| work_1 | Work | | | My Work | This is a work |
+| file_set_1 | FileSet | image_1.png | work_1 | My FileSet | This is a file set |
+
+## Important Configuration Details
+
+**Regardless of which method you choose to ingest files, the following rules apply**
+
+### Files Location
 
 If imported from a pre-existing server location, files MUST be placed in a directory called `files` relative to the location of the CSV file.
 
@@ -150,7 +178,7 @@ The files would be at:
 
 The third_work does not have any associated files.
 
-## Importing Metadata and Files from a Zip file
+### Importing from a Zip file
 
 A Zip file containing a single CSV and a folder named `files/` can be imported by the CSV Importer. The structure of the Zip is very important and is as follows: 
 
@@ -167,27 +195,6 @@ _See the [Files Location](#files-location) guide for how to reference the files 
 In Finder, select the CSV and the `files/` folder (`cmd + click` to select multiple items), right click, and select Compress. This will create the Zip file that will be imported. 
 
 **NOTE:** The names of the files themselves don't matter, as long as they match what's in the `files` column in the CSV. Likewise, the name of the CSV does not matter. However, the name of the folder containing the files does matter and should be written exactly as "files" (lowercase and plural). Also, the structure of the Zip is important; for example, if you compress a directory containing the CSV and the `files/` folder, it will not import properly.
-
-## Importing Files with Metadata
-
-#### _This method is capable of importing files, assigning them to works, and assigning metadata to the files themselves_
-
-One or more files can up uploaded into a set that contains metadata. This is referred to as a "File Set". 
-
-The following are required to import File Sets: 
-
-- A unique [source_identifier](https://github.com/samvera-labs/bulkrax/wiki/CSV-Importer#source-identifier-) 
-- The value "FileSet" (no spaces) in the configured [model column](https://github.com/samvera-labs/bulkrax/wiki/CSV-Importer#model) 
-- One or more file names in the [file column](https://github.com/samvera-labs/bulkrax/wiki/CSV-Importer#files-location) 
-- An [identifier for the parent](https://github.com/samvera-labs/bulkrax/wiki/Configuring-Bulkrax#parent-child-relationship-field-mappings) work that the File Set will be assigned to 
-  - This identifier could be the Work's Bulkrax `source_identifier` or its ID 
-
-Example CSV:
-
-| source_identifier | model | file | parent | title | description |
-| ----------------- | ----- | ---- | ------ | ----- | ----------- |
-| work_1 | Work | | | My Work | This is a work |
-| file_set_1 | FileSet | image_1.png | work_1 | My FileSet | This is a file set |
 
 # Configuration and Customization
 
