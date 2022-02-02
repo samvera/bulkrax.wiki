@@ -120,7 +120,7 @@ Similarly to [source_identifier](#work-identifier-fields-), these mappings are d
 ```ruby
 Bulkrax.setup do |config|
   config.field_mappings = {
-    'Bulkrax::CsvEntry' = {
+    'Bulkrax::CsvParser' = {
       'parents' => { from: ['parents'], related_parents_field_mapping: true },
       'children' => { from: ['children'], related_children_field_mapping: true },
     }
