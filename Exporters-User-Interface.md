@@ -42,3 +42,7 @@ Choose 'edit' to update an existing Exporter. Fields in the importer form will b
 
 * **Update Exporter**: Only update the values in the exporter form. Do not create a new csv.
 * **Update and Re-Export All Items**: Update the values in the exporter form and create a new csv based on the updated values.
+
+# Video Demo
+
+[Bulkrax Exporter Demo](https://www.youtube.com/watch?v=bPk0TQQ1Jxc&t=9s)
