@@ -9,7 +9,7 @@
 * Error: StandardError - Missing required elements, missing element(s) are: title
    * How to resolve: In the CSV, the title heading does not exist or it’s been left blank. Fix the required title to resolve this issue.
 * Error: Zip::DestinationFileExistsError - Destination '/data/tmp/shared/imports/import_216_20211012173943_378/i67_original_2/files/.DS_Store' already exists
-   * How to resolve: This is an error that occurs specifically in MacOS and should now be resolved in newer versions of Bulkrax. Try zipping your file on a windows machine or using the terminal to zip you files (ex. zip -r data.zip . -x ".DS_Store" -x "__MACOSX"). If this error is still occurring or you are uncomfortable using the terminal, please contact your dev/IT person.
+   * How to resolve: This is an error that occurs specifically in MacOS and should now be resolved in newer versions of Bulkrax. Try zipping your file on a windows machine or using the terminal to zip you files (ex. `zip -r data.zip . -x ".DS_Store" -x "__MACOSX"`). If this error is still occurring or you are uncomfortable using the terminal, please contact your dev/IT person.
 * Error: any ldp error, e.g. ldp::GONE error
    * How to resolve: LDP errors are usually errors that occur when a connection to Fedora can’t be made or two items are being saved at the same time. To resolve this, check that your Fedora connection is working correctly. If it is and you are still receiving this error, contact your dev/IT person and give them that information.
 
