@@ -48,3 +48,10 @@ Four options are presented in a modal, once you click the "Update Importer" butt
 * **Update and Replace Files**: Update the values in the importer form and update the metadata. Completely removes all files attached to works for this importer and recreates the files from scratch.
  
 Please note, options for OAI-PMH are slightly different.
+
+# Video Demo
+
+[Bulkrax Importer Demo](https://www.youtube.com/watch?v=I8nJpzBkm0o&t=5s)
+
+[Bulkrax Importer Results Demo](https://www.youtube.com/watch?v=Aa9G1o0PkxU)
+
