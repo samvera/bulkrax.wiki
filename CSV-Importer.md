@@ -85,24 +85,35 @@ config.field_mappings['Bulkrax::CsvParser'] = {
 }
 ```
 
-# Collections **
+# Collections
+As of `v.3.0.0` collections are to be imported as their own row, instead of as a column header. Use the format below to create/edit your csv (the order of the columns can be different).
 
-A column headed `collection` will be used to define which collection imported works should be added to. works are added to collections based on the collection's source_identifier, which would be provided in the `collection` field on the csv. To create a new collection, put the title in the `collection` field.
+| source_identifier | model | title | description | parents |
+| --- |  --- |  --- |  --- | --- |
+| collection_1 | Collection | First Collection | This will be the collection's description | |
+| work_1 | Work | First Work | This is a work  | collection_1 |
+
+### Caveats
+- Since a collection is imported as a row with its own metadata now, you must give the collection a source_identifier value to reference in the "parents" column of whatever work(s) you want to belong to it
+- If you are importing works into an existing collection, you don't need the collection row. You must still reference the source_identifier already attached to that collection in the "parents" column of the work(s).
+
+## Deprecated in v.3.0.0
+A column titled `collection` will be used to define which collection imported works should be added to. Works are added to collections based on the collection's source_identifier, which would be provided in the `collection` field on the csv. To create a new collection, put the title in the `collection` field.
 
 Multiple collections can be supplied.
 
-~~If the value provided matches a value found in the `system_identifier_field` of an existing collection, then works will be added to that collection. If not, a new collection will be created and both title and `system_identifier_field` will be set to the value supplied in the collection column.~~
+If the value provided matches a value found in the `system_identifier_field` of an existing collection, then works will be added to that collection. If not, a new collection will be created and both title and `system_identifier_field` will be set to the value supplied in the collection column.
 
-~~For example~~
+For example
 
-~~| source_identifier | title | collection |~~
-~~|---|---|---|~~
-~~| imported_work_1 | Work One | Collection One |~~
-~~| imported_work_2 | Work Two | Collection One; Collection Two |~~
+| source_identifier | title | collection |
+|---|---|---|
+| imported_work_1 | Work One | Collection One |
+| imported_work_2 | Work Two | Collection One; Collection Two |
 
-~~In the first row (after the header), the Work being imported will be added to Collection One, and in the second, to both Collection One and Collection Two.~~
+In the first row (after the header), the Work being imported will be added to Collection One, and in the second, to both Collection One and Collection Two.
 
-~~If either of those already exist, then the existing collection is used. If not, a new one is created.~~
+If either of those already exist, then the existing collection is used. If not, a new one is created.
 
 # Model
 
