@@ -5,7 +5,7 @@
 * [Customizing Bulkrax](https://github.com/samvera-labs/bulkrax/wiki/Customizing-Bulkrax)
 * [Troubleshooting](https://github.com/samvera-labs/bulkrax/wiki/Troubleshooting)
 * [Controlled Fields](https://github.com/samvera-labs/bulkrax/wiki/Controlled-Fields)
-* [Editing Metadata](https://github.com/samvera-labs/bulkrax/wiki/Editing-Metadata)
+* [Interacting with Metadata](https://github.com/samvera-labs/bulkrax/wiki/Interacting-with-Metadata)
 
 **The importers:**
 * [CSV Importer](https://github.com/samvera-labs/bulkrax/wiki/CSV-Importer)
