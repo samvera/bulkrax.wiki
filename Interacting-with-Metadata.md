@@ -2,7 +2,13 @@
 ## CSV Importer
 ### Summary
 
-- If a non-numerated column is imported with a blank/empty value, it will delete all values in that property 
+- When the column header is present and the value is present, the metadata will be updated 
+- When the column header is present and the value is empty, the metadata will be deleted 
+- When the column header is not present, the metadata will not be changed 
+
+### Breakdown
+
+- If a non-numerated column is imported with an empty value, it will delete all values in that property 
 
 <details><summary>Example</summary>
 
