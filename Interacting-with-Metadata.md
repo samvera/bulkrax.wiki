@@ -8,6 +8,8 @@
 
 ### Breakdown
 
+- If a non-numerated OR numerated column is imported with a value, that value will replace any existing values 
+
 - If a non-numerated column is imported with an empty value, it will delete all values in that property 
 
 <details><summary>Example</summary>
