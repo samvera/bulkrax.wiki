@@ -5,11 +5,15 @@
 * [Customizing Bulkrax](https://github.com/samvera-labs/bulkrax/wiki/Customizing-Bulkrax)
 * [Troubleshooting](https://github.com/samvera-labs/bulkrax/wiki/Troubleshooting)
 * [Controlled Fields](https://github.com/samvera-labs/bulkrax/wiki/Controlled-Fields)
+* [Editing Metadata](https://github.com/samvera-labs/bulkrax/wiki/Editing-Metadata)
 
 **The importers:**
 * [CSV Importer](https://github.com/samvera-labs/bulkrax/wiki/CSV-Importer)
+* [XML Importer](https://github.com/samvera-labs/bulkrax/wiki/XML-Importer)
 * [Bagit Importer](https://github.com/samvera-labs/bulkrax/wiki/BagIt-Importer)
-* [Troubleshooting](https://github.com/samvera-labs/bulkrax/wiki/Troubleshooting)
+* OAI
+  * [OAI Dublin Core](https://github.com/samvera-labs/bulkrax/wiki/OAI-DC-Importer)
+  * [OAI Qualified Dublin Core](https://github.com/samvera-labs/bulkrax/wiki/OAI-QDC-Importer)
 
 **The exporters:**
 * [CSV Exporter](https://github.com/samvera-labs/bulkrax/wiki/CSV-Exporter)
