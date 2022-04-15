@@ -89,9 +89,10 @@ config.field_mappings['Bulkrax::CsvParser'] = {
 As of `v.3.0.0` collections are to be imported as their own row, instead of as a column header. Use the format below to create/edit your csv (the order of the columns can be different).
 
 - In the example below, Second Work is a child of First Work, while both works are children of Collection
+  - If you don't want Second Work to be a child of Collection, don't add the Collection source_identifier as a parent
 - Collections can also be children of other collections
 - A "children" column can also be used to establish relationships, but you would use "parents" _or_ "children". Not both.
-- The character separating multiple source identifiers can be a ";", "|" or whatever value has been established as the delimiter for the parents/children field in your bulkrax.rb mapping
+- The character separating multiple source identifiers can be a `;`, `|` or whatever value has been established as the delimiter for the parents/children field in your bulkrax.rb mapping
 
 | source_identifier | model | title | description | parents |
 | --- |  --- |  --- |  --- | --- |
