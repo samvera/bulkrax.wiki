@@ -20,3 +20,48 @@
 
 </details>
 
+### Scenarios
+
+#### _Updating multi-value property values at a specific index_
+
+**User story:** Given a property that has multiple values, I want to use a Bulkrax importer to update one of the values without deleting the others.
+
+**Summary:** All of the property's values must be present in the CSV, even the ones that are not being update.
+
+```ruby
+# Starting point
+obj.description
+=> ["first", "second", "third"]
+```
+
+<details><summary>What to do</summary>
+
+| description_1 | description_2 | description_3 |
+| -------- | -------- | -------- |
+| first    | test     | third    |
+
+This will change `description_2` from `"second"` to `"test"` without changing `description_1` or `description_3`.
+
+```ruby
+# End result
+obj.description
+=> ["first", "test", "third"]
+```
+
+</details>
+
+<details><summary>What not to do</summary>
+
+| description_2 |
+| -------- |
+| test     |
+
+This will delete the values for `description_1` (`"first"`) and `description_3` (`"third"`), leaving only `"test"` remaining.
+
+```ruby
+# End result
+obj.description
+=> ["test"]
+```
+
+</details>
