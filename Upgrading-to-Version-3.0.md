@@ -12,6 +12,7 @@ Please run `db:migrate` to ensure that these changes get added to your database
 * The initialization arguments have been changed, `collection_field_mapping` is no longer accepted and `importer_run_id` is a new argument
 * The `create_attributes` and `attribute_update` methods have been removed please use `transform_attributes` instead.
 * Collection membership is no longer handled in the object factory. The create relationships job and new pending relationships object handle them now.
+  * Related to this, `:member_of_collections_attributes` has been removed from `Bulkrax::ObjectFactory#permitted_attributes`. If you overrode the `#permitted_attributes` method, please remove `:member_of_collections_attributes` from it. 
 
 ### Views
 * New Pending icon
