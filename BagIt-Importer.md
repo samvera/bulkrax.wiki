@@ -71,5 +71,6 @@ irb
 > require 'bagit'
 > # make a new bag from existing files
 > bag = BagIt::Bag.new path_to_files
+  # e.g. bag = BagIt::Bag.new '/Users/computer_name/Work/my_bag'
 > bag.manifest!
 ```
