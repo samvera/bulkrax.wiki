@@ -71,6 +71,6 @@ irb
 > require 'bagit'
 > # make a new bag from existing files
 > bag = BagIt::Bag.new path_to_files
-  # e.g. bag = BagIt::Bag.new '/Users/computer_name/Work/my_bag'
-> bag.manifest!
+  # e.g.: bag = BagIt::Bag.new '/Users/computer_name/Work/my_bag'
+> bag.manifest!(algo: 'sha256') # ref: https://www.geeksforgeeks.org/difference-between-sha1-and-sha256/
 ```
