@@ -63,6 +63,7 @@ There are two ways to set the field:
   end
   ```
 
+## Generated Metadata **
 - Allow Bulkrax to generate the `source_identifier`
   - If there isn't a unique field that's available to import across all Works and Collections, Bulkrax can generate a custom value. An example of how this can be changed in the local application as follows:
   ```
@@ -70,6 +71,14 @@ There are two ways to set the field:
   ```
 
 note: Site.instance.account.name is only used for Hyku and should be removed for Hyrax setups.
+
+- Allow Bulkrax to export generated metadata
+  - On the Bulkrax exporter page, if include generated_metadata is selected, it will select any field mapping that contains a generated: true flag set in the field mapping. Although configurable, the idea of this option is to export fields that are not set by a user, but is instead generated and set by the system.
+
+Example: 
+```
+'date_uploaded' => { from: ['date_uploaded'], generated: true }
+```
 
 ## Default work type
 
