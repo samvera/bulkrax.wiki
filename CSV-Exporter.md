@@ -13,10 +13,14 @@ See how to configure generated metadata [here](https://github.com/samvera-labs/b
 Although configurable, the idea of this option is to export fields that are not set by a user, but is instead generated and set by the system.
 Export these configured fields by selecting the checkbox, include generated metadata?, in the exporter form. 
 
-Currently this setting is not capable of [round tripping](https://github.com/samvera-labs/bulkrax/wiki/CSV-Exporter#round-tripping). 
+Currently this setting is not capable of [round tripping](https://github.com/samvera-labs/bulkrax/wiki/CSV-Exporter#round-tripping). This setting work for CSV exports only.
 
  
 ## Include Thumbnails
+
+If include_thumbnails? is checked on the exporter form, a user will see a thumbnail_file column in the exported CSV that references a file found in the files directory, of the exported zip.
+
+Currently this setting is not capable of [round tripping](https://github.com/samvera-labs/bulkrax/wiki/CSV-Exporter#round-tripping).
 
 # Round Tripping
 The concept of round tripping is that we can export a CSV, then import the same CSV (or zip) without the files being duplicated, If data was changed on the re-imported CSV, like the title, that will be updated though.
