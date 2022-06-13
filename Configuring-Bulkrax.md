@@ -63,7 +63,7 @@ There are two ways to set the field:
   end
   ```
 
-## Generated Metadata **
+## Generated Metadata
 - Allow Bulkrax to generate the `source_identifier`
   - If there isn't a unique field that's available to import across all Works and Collections, Bulkrax can generate a custom value. An example of how this can be changed in the local application as follows:
   ```
