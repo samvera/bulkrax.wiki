@@ -2,7 +2,7 @@ Bulkrax can import valid [BagIt](https://tools.ietf.org/html/rfc8493) bags, eith
 
 ## The Bag(s)
 
-Bulkrax assumes that each bag will contain one or more works, with each work having an individual metadata file and zero, one or more data files.
+Bulkrax assumes that each bag will contain one or more works, within a single metadata file and one or more data files.
 
 ### A Single Bag
 
@@ -55,7 +55,7 @@ my_bag
 
 ## Metadata
 
-* There MUST be one metadata file PER work. If a CSV is supplied, File Sets and Collections can also be imported on the same csv, but they must be related to the work.
+* If a CSV is supplied, File Sets and Collections can also be imported on the same csv. (_Collections are not exported through BagIt however._)
   e.g. importing a work, file set and collection together
 
   | model | title | parents | source_identifier |
