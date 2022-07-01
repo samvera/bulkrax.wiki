@@ -1,5 +1,3 @@
-# BagIt Importer
-
 Bulkrax can import valid [BagIt](https://tools.ietf.org/html/rfc8493) bags, either individually, or multiple bags in a single folder. The bag, or folder of bags may be supplied in a zip file.
 
 ## The Bag(s)
@@ -28,7 +26,7 @@ folder
   my_bag
     data
       my_image.tif
-    my_metadata.csv
+    more_metadata.csv
     (bagit files)
   my_second_bag
     (structured as per my_bag)
@@ -36,7 +34,7 @@ folder
     (ditto)
 ```
 
-### Multiple Works
+### Multiple Works (WIP)
 
 This bag would be unpacked to create three works, one per metadata file.
 
@@ -57,7 +55,15 @@ my_bag
 
 ## Metadata
 
-* There MUST be one metadata file per work. If a CSV is supplied, only the first line (after the header) will be processed.
+* There MUST be one metadata file PER work. If a CSV is supplied, File Sets and Collections can also be imported on the same csv, but they must be related to the work.
+  e.g. importing a work, file set and collection together
+
+  | model | title | parents | source_identifier |
+  | --- | --- | --- | --- |
+  | Collection | My collection |  | my_collection |
+  | Work | My work | my_collection | my_work |
+  | FileSet | My file set | my_work | my_file |
+
 * If there are multiple bags, or multiple works, each metadata file MUST have the same filename and MUST be co-located with the data files (as per the example above).
 * Metadata can be supplied as RDF or CSV.
 
