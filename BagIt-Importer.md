@@ -55,13 +55,13 @@ my_bag
 
 ## Metadata
 
-* If a CSV is supplied, File Sets and Collections can also be imported on the same csv. (_Collections are not exported through BagIt however._)
+* If a CSV is supplied, File Sets and Collections can also be imported on the same csv.
   e.g. importing a work, file set and collection together
 
   | model | title | parents | source_identifier |
   | --- | --- | --- | --- |
-  | Collection | My collection |  | my_collection |
   | Work | My work | my_collection | my_work |
+  | Collection | My collection |  | my_collection |
   | FileSet | My file set | my_work | my_file |
 
 * If there are multiple bags, or multiple works, each metadata file MUST have the same filename and MUST be co-located with the data files (as per the example above).
