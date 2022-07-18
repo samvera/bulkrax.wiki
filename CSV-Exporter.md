@@ -35,4 +35,4 @@ A download of the zip file that was created on export is accessible from the ind
 
 ## Bagit zip
 - A bag whose structure mimics that of an [imported bag](https://github.com/samvera-labs/bulkrax/wiki/BagIt-Importer#a-single-bag). The exception being, it will be exported with both `.csv` and `.nt` metadata files.
-- Each bag will contain only one work and it's related file sets
+- Each bag will contain only one work, its child file sets and parent collections
