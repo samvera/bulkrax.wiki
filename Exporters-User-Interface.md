@@ -19,14 +19,11 @@ This page details information about existing importers. Per row there are 5 clic
   - Importer
     - A drop down will appear where you can select an existing importer
   - Collection
-    - A drop down will appear where you can type in the name of a collection. It works best if you type in at least the entire first word\
-  - All Collections' Metadata (only)
-    - This is applicable for the CSV export format only!
+    - A drop down will appear where you can type in the name of a collection. It works best if you type in at least the entire first word
   - Work Type
     - A drop down will appear where you can select an existing work type
   - All
     - Export all works, file sets and collections, along with their metadata, for that tenant
-    - (_Collections do not export with BagIt_)
 * **Limit**: If a number is provided, only that number of items are exported. This can be used to perform a small test export prior to a full import. If the value is 0 or blank, all items are exported.
 * **Visibility**: Filter the exported works by visibility if you'd like
 * **Status**: Filter the exported works by status if you'd like
