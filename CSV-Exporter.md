@@ -30,9 +30,4 @@ To verify this we can export a CSV, then import that exported CSV and see that w
 # Downloadable files
 A download of the zip file that was created on export is accessible from the index and exporter show pages.
 
-## CSV zip
 - A CSV containing the applicable models, and their metadata, and files, if applicable, according to the exporter options.
-
-## Bagit zip
-- A bag whose structure mimics that of an [imported bag](https://github.com/samvera-labs/bulkrax/wiki/BagIt-Importer#a-single-bag). The exception being, it will be exported with both `.csv` and `.nt` metadata files.
-- Each bag will contain only one work, its child file sets and parent collections
