@@ -1,15 +1,15 @@
 Bulkrax can import from a CSV file that follows the following guidelines.
 
-# Required fields **
+# Required fields
 
 * The CSV MUST have a header row to uniquely identify the record.
 * This header row MUST have a field representing the `source_identifier`, containing a _**unique**_ identifier for the item. (refer to the below for more detail)
 * The CSV MUST have a `title` column
-* There MUST be something in the field representing the `source_identifier` and `title` for all works (unless you are auto generating source_identifiers)
+* There MUST be something in the field representing the `source_identifier` and `title` for all works (unless you are auto generating source_identifiers in the bulkrax config file)
 
-## Source Identifier **
+## Source Identifier
 
-In Bulkrax, a field representing the `source_identifier` must exist. This field will be used for the import identifier of the Work or Collection. When the import runs, it checks whether a Work or Collection already exists with that identifier, and if so, it updates that existing item. If it does not, then a new item is created.
+In Bulkrax, a field representing the `source_identifier` must exist. This field will be used for the import identifier of the Work, FileSet or Collection. When the import runs, it checks whether a Work, FileSet or Collection already exists with that identifier, and if so, it updates that existing item. If it does not, then a new item is created.
 
 There are two ways to set the field:
 
@@ -42,48 +42,27 @@ All columns will be imported if the column name matches an existing metadata pro
 
 In addition, the following columns will be imported:
 
-* collection or collection_#
+* collection or collection_# (deprecated in `v3.0.0`)
 * file or file_#
 * file_url or file_url_#
 * remote_files
 * model
 
-# Fields with multiple values
-## Default
-The default way to handle a field with multiple values is to have numerated headers
-| creator_first_name_1 | creator_last_name_1 | creator_position_1 | creator_first_name_2 |
-| --- | --- | --- | --- |
-| Aaliyah | Haughton | Queen | Ruth |
+# Properties with multiple values
+A property's value is most often a single string or an array of strings. We are also accounting for the value being an array of hashes. Refer to the [field mapping](https://github.com/samvera-labs/bulkrax/wiki/Configuring-Bulkrax#field-mappings) for more configuration details on how to handle these use cases.
 
-``` ruby
-# Example of the field mapping
-config.field_mappings['Bulkrax::CsvParser'] = {
-  ...,
-  'creator_first_name' => { from: ['creator_first_name'], object: 'creator' },
-  'creator_last_name' => { from: ['creator_last_name'], object: 'creator' },
-  'position' => { from: ['creator_position'], object: 'creator', nested_type: 'Array' },
-}
-```
+There are two ways that a property with multiple values can be imported.
 
-
-## Join
-If your csv has a single header with multiple values instead:
-  - the "join" property must be set in the field mapping
-  - the values are separated by a semi-colon (;) or pipe (|)
-
-| creator_first_name | creator_last_name | creator_position |
+### Single Header
+| contributor | language | license |
 | --- | --- | --- |
-| Aaliyah; Ruth | Haughton | Queen |
+| Aaliyah; Ruth | En | cc3.0 |
 
-``` ruby
-# Example of the field mapping
-config.field_mappings['Bulkrax::CsvParser'] = {
-  ...,
-  'creator_first_name' => { from: ['creator_first_name'], object: 'creator', join: true },
-  'creator_last_name' => { from: ['creator_last_name'], object: 'creator' },
-  'position' => { from: ['creator_position'], object: 'creator', nested_type: 'Array' },
-}
-```
+
+### Multiple Headers
+| contributor_1 | contributor_2 |language | license |
+| --- | --- | --- | --- |
+| Aaliyah | Ruth | En | cc3.0 |
 
 # Collections
 As of `v.3.0.0` collections are to be imported as their own row, instead of as a column header. Use the format below to create/edit your csv (the order of the columns can be different).
@@ -92,7 +71,7 @@ As of `v.3.0.0` collections are to be imported as their own row, instead of as a
   - If you don't want Second Work to be a child of Collection, don't add the Collection source_identifier as a parent
 - Collections can also be children of other collections
 - A "children" column can also be used to establish relationships, but you would use "parents" _or_ "children". Not both.
-- The character separating multiple source identifiers can be a `;`, `|` or whatever value has been established as the delimiter for the parents/children field in your bulkrax.rb mapping
+- The character separating multiple source identifiers can be a `;`, `|` or whatever value has been established as the delimiter for the parents/children field in your [bulkrax.rb mapping](https://github.com/samvera-labs/bulkrax/wiki/Configuring-Bulkrax#field-mappings)
 
 | source_identifier | model | title | description | parents |
 | --- |  --- |  --- |  --- | --- |
@@ -102,7 +81,7 @@ As of `v.3.0.0` collections are to be imported as their own row, instead of as a
 
 ### Caveats
 - Since a collection is imported as a row with its own metadata now, you must give the collection a source_identifier value to reference in the "parents" column of whatever work(s) you want to belong to it
-- If you are importing works into an existing collection, you don't need the collection row. You must still reference the source_identifier already attached to that collection in the "parents" column of the work(s).
+- If you are importing works into an existing collection, you don't need the collection row. You must still reference either the `source_identifier` or `id` already attached to that collection in the "parents" column of the work(s) and/or collection(s).
 
 ## Deprecated in v.3.0.0
 A column titled `collection` will be used to define which collection imported works should be added to. Works are added to collections based on the collection's source_identifier, which would be provided in the `collection` field on the csv. To create a new collection, put the title in the `collection` field.
