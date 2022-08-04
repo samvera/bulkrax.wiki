@@ -214,7 +214,7 @@ Field mappings are used to set up mappings from the import (the source / from) d
 ```
 config.field_mappings['Bulkrax::OaiDcParser'] = {
   "contributor" => { from: ["contributor"] },
-  "creator" => { from: ["creator"] },
+  "creator" => { from: ["creator"], join: true },
   "date_created" => { from: ["date"] },
   "description" => { from: ["description"] },
   "identifier" => { from: ["identifier"] },
@@ -235,9 +235,12 @@ Each Parser is represented by a data hash containing the destination field as th
 
 * from: - supply an Array of source data field names to map to the given key
 * parsed: - if set to true, use the corresponding parse method, found in "app/matchers/bulkrax/application_matcher.rb", on the given data
-* split: - if set to true, split on semi-colon (;) or pipe (|). Otherwise, supply a string containing a split character, or a regex for more complex patters. _Note: semicolons are valid characters in a url. When supplying multiple url's for this key, use the pipe as the separator in the csv._
+* split: - if set to true, split on semi-colon (;) OR pipe (|). Otherwise, supply a string containing a split character, or a regex for more complex patters. 
+  * semicolons are valid characters in a url. When supplying multiple url's for this key, use the pipe as the separator in the csv.
+  * for ease of use, the same "split" value should be used for all properties
 * if: - advanced use only, supply an Array containing two items - a method name (a string) in the first position and a regexp (as a string) in the second position. A common use case for this key is extracting only URLs from a field with `if: ['match?', /http(s{0,1}):\/\//]`.
 * excluded: - if set to true, this field will not be processed; if omitted, the field *will* be processed if it matches a field in the destination
+* join: - on export, multi valued properties will be separated into numerated column headers unless `join: true` is in the field mapping
 
 ### Worked Example:
 
