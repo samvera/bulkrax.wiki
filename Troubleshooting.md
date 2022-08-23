@@ -1,5 +1,7 @@
 # Common Errors
 
+* If you want to clear a running import or export, you MUST stop the background worker before clearing the jobs. Both sidekiq and delayed job will "hold" jobs that are being run and requeue them if they fail. Stopping the workers and then removing any jobs in the retry or importer/exporter queue will allow you to stop an import or export that is not going well. 
+
 * Error: RuntimeError - File /app/samvera/hyrax-webapp/tmp/originals/kentuckymaps_Image/files/LouAtlas1884_Cover.jpg does not exist
    * How to resolve: It’s most likely because the value in the CSV's file column does not match the name of the file in the files directory. When the values are changed to match respectively, the importer will get past these errors. For this specific example, the value in the file column (originally LouAtlas1884_Cover.jpg) had to be changed to match the name of the file in the files directory, which was named LouAtlas1884_AtlasCover
 * Error: StandardError - Missing required elements, required elements are: title, source_identifier
