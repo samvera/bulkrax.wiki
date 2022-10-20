@@ -8,6 +8,7 @@
 * [Interacting with Metadata](https://github.com/samvera-labs/bulkrax/wiki/Interacting-with-Metadata)
 
 **The importers:**
+* [Bulkrax::ImporterJob Overview](https://github.com/samvera-labs/bulkrax/wiki/Bulkrax::ImporterJob-Overview)
 * [CSV Importer](https://github.com/samvera-labs/bulkrax/wiki/CSV-Importer)
 * [XML Importer](https://github.com/samvera-labs/bulkrax/wiki/XML-Importer)
 * [Bagit Importer](https://github.com/samvera-labs/bulkrax/wiki/BagIt-Importer)
