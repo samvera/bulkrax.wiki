@@ -2,7 +2,7 @@
 
 - University of Louisville
 - WGBH
-- Palni/Palci
+- PALNI/PALCI
 - British Libraries
 - American Theological Library Association (Atla)
 - University of California, Santa Cruz (UCSC)
