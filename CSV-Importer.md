@@ -8,27 +8,11 @@ Bulkrax can import from a CSV file that follows the following guidelines.
 * There MUST be something in the field representing the `source_identifier` and `title` for all works (unless you are auto generating source_identifiers in the bulkrax config file)
 
 ## Source Identifier
-
-In Bulkrax, a field representing the `source_identifier` must exist. This field will be used for the import identifier of the Work, FileSet or Collection. When the import runs, it checks whether a Work, FileSet or Collection already exists with that identifier, and if so, it updates that existing item. If it does not, then a new item is created.
-
+​
+In Bulkrax, a field representing the `source_identifier` must exist and be unique for the hyrax app or hyku tenant. You can not use your seperator and it is recommended that file naming conventions are followed in that there are no spaces, etc. This field will be used for the import identifier of the Work, FileSet or Collection. When the import runs, it checks whether a Work, FileSet or Collection already exists with that identifier, and if so, it updates that existing item. If it does not, then a new item is created.
+​
 There are two ways to set the field:
-
-- Use an existing Hyrax field
-  ```Bulkrax can import from a CSV file that follows the following guidelines.
-
-# Required fields
-
-* The CSV MUST have a header row to uniquely identify the record.
-* This header row MUST have a field representing the `source_identifier`, containing a _**unique**_ identifier for the item. (refer to the below for more detail)
-* The CSV MUST have a `title` column
-* There MUST be something in the field representing the `source_identifier` and `title` for all works (unless you are auto generating source_identifiers in the bulkrax config file)
-
-## Source Identifier
-
-In Bulkrax, a field representing the `source_identifier` must exist. This field will be used for the import identifier of the Work, FileSet or Collection. When the import runs, it checks whether a Work, FileSet or Collection already exists with that identifier, and if so, it updates that existing item. If it does not, then a new item is created.
-
-There are two ways to set the field:
-
+​
 - Use an existing Hyrax field
   ```
   Bulkrax.setup do | config |
@@ -38,7 +22,7 @@ There are two ways to set the field:
     }
   end
   ```
-
+​
 - Allow Bulkrax to create the `source_identifier`
   - If there isn't a field that's available and unique across all Works and Collections, Bulkrax can make a custom field. An example of how this can be changed in the local application as follows:
   ```
