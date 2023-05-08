@@ -45,31 +45,67 @@ Bulkrax.setup do | config |
 end
 ```
 
-## Work Identifier Fields **
+## Work Identifier
 
-In Bulkrax, the work identifier must exist. This field will be used to store the source identifier for the Work or Collection. When the import runs, it checks whether a Work or Collection already exists with that identifier, and if so, it updates that existing item. If it does not, then a new item is created.
+In Bulkrax, the representative `work_identifier` field must exist on the Work, FileSet and Collection models, and be unique for the hyrax app or hyku tenant. It will be used to store the [source identifier](https://github.com/samvera-labs/bulkrax/wiki/Configuring-Bulkrax#source-identifier) on those models. When the import runs, it checks whether a model already exists with the same `work_identifier: source_identifier` property, and if so, it updates that existing model. If it does not, then a new model is created.
 
 There are two ways to set the field:
-
-- Use an existing Hyrax field
-  - The default `work_identifier` is set to 'source'. This can be changed in the local application by setting the source identifier in the mappings:
+​
+1. Use an existing Hyrax field
+- The default `work_identifier` is set to 'source'. This can be changed in the local application by setting `source_identifier: true` in the mappings:
 
   ```
   Bulkrax.setup do | config |
-    # Use the identifier field (note: identifier must be available on all works and collections).
+    # Use the identifier field (note: identifier must be available on all works, file sets and collections).
     config.field_mappings['Bulkrax::OaiDcParser'] = {
-      "source" => { from: ["source_identifier"], source_identifier: true }
+      "identifier" => { from: ["source_identifier"], source_identifier: true }
     end
   end
   ```
 
-- Allow Bulkrax to generate the `source_identifier`
-  - If there isn't a unique field that's available to import across all Works and Collections, Bulkrax can generate a custom value. An example of how this can be changed in the local application as follows:
+2. Allow Bulkrax to create it
+- If there isn't a field that's available and unique across all Works, FileSets and Collections, Bulkrax can make a custom field. An example of how this can be changed in the local application as follows:
+  - Create the field
+    ```
+    # add the following to "app/indexers/shared_indexer" in your local app
+    solr_doc[Solrizer.solr_name('bulkrax_identifier', :facetable)] = object.bulkrax_identifier
+    ```
+  - Use the field
+    ``` 
+    config.field_mappings['Bulkrax::CsvParser'] = {
+      'bulkrax_identifier' => { from: ['original_identifier'], source_identifier: true }
+    }
+    ```
+
+## Source Identifier
+​
+In Bulkrax, a `source_identifier` value must exist on the imported document and be unique. You cannot use your separator (e.g. "|" or ";") and it is recommended that file naming conventions are followed in that there are no spaces, etc. This field will be stored as the value of the [work identifier](https://github.com/samvera-labs/bulkrax/wiki/Configuring-Bulkrax#work-identifier) on the Work, FileSet or Collection. When the import runs, it checks whether a model already exists with the same `work_identifier: source_identifier` property, and if so, it updates that existing model. If it does not, then a new model is created.
+​
+There are two ways to set the field:
+​
+1. Create it yourself
+- Make sure the document being uploaded has a value in the field that is set as the "from" for your `source_identifier` mapping ('original _identifier' in this case).
   ```
-  config.fill_in_blank_source_identifiers = ->(obj, index) { "#{Site.instance.account.name}-#{obj.importerexporter.id}-#{index}" }
+  Bulkrax.setup do | config |
+    # Use the identifier field
+    config.field_mappings['Bulkrax::CsvParser'] = {
+      'identifier' => { from: ['original_identifier'], source_identifier: true }
+    }
+  end
+  ```
+​
+2. Allow Bulkrax to create it
+- Determine how the field will be created
+  ```
+    # NOTE: Site.instance.account.name is only used for Hyku and should be removed for Hyrax setups.
+    # You can use any available arguments, not just 'obj' and 'index'
+    config.fill_in_blank_source_identifiers = ->(obj, index) { "#{Site.instance.account.name}-#{obj.importerexporter.id}-#{index}" }
   ```
 
-note: Site.instance.account.name is only used for Hyku and should be removed for Hyrax setups.
+- Use the field in your code
+  ```
+  Bulkrax.fill_in_blank_source_identifiers.call(obj, index)
+  ```
 
 ## Generated Metadata
 - Allow Bulkrax to export generated metadata
