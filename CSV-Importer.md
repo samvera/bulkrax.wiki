@@ -8,33 +8,7 @@ Bulkrax can import from a CSV file that follows the following guidelines.
 * There MUST be something in the field representing the `source_identifier` and `title` for all works (unless you are auto generating source_identifiers in the bulkrax config file)
 
 ## Source Identifier
-​
-In Bulkrax, a field representing the `source_identifier` must exist and be unique for the hyrax app or hyku tenant. You can not use your seperator and it is recommended that file naming conventions are followed in that there are no spaces, etc. This field will be used for the import identifier of the Work, FileSet or Collection. When the import runs, it checks whether a Work, FileSet or Collection already exists with that identifier, and if so, it updates that existing item. If it does not, then a new item is created.
-​
-There are two ways to set the field:
-​
-- Use an existing Hyrax field
-  ```
-  Bulkrax.setup do | config |
-    # Use the doi field (note: doi must be available on all works and collections).
-    config.field_mappings['Bulkrax::CsvParser'] = {
-      'bulkrax_identifier' => { from: ['original_identifier'], source_identifier: true }
-    }
-  end
-  ```
-​
-- Allow Bulkrax to create the `source_identifier`
-  - If there isn't a field that's available and unique across all Works and Collections, Bulkrax can make a custom field. An example of how this can be changed in the local application as follows:
-  ```
-    config.fill_in_blank_source_identifiers = ->(obj, index) { "#{Site.instance.account.name}-#{obj.importerexporter.id}-#{index}" }
-    config.field_mappings['Bulkrax::CsvParser'] = {
-      'bulkrax_identifier' => { from: ['original_identifier'], source_identifier: true }
-    }
-  ```
-  - You will also need to add the following to "app/indexers/shared_indexer" in your local app
-  ```
-  solr_doc[Solrizer.solr_name('bulkrax_identifier', :facetable)] = object.bulkrax_identifier
-  ```
+​Refer to https://github.com/samvera-labs/bulkrax/wiki/Configuring-Bulkrax#source-identifier.
 
 # Supported fields
 
