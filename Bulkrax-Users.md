@@ -4,5 +4,5 @@
 - WGBH
 - PALNI/PALCI
 - British Libraries
-- American Theological Library Association (Atla)
+- Atla
 - University of California, Santa Cruz (UCSC)
