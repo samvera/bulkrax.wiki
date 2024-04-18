@@ -40,7 +40,7 @@ There are two ways that a property with multiple values can be imported.
 | Aaliyah | Ruth | En | cc3.0 |
 
 # Collections
-As of `v.3.0.0` collections are to be imported as their own row, instead of as a column header. Use the format below to create/edit your csv (the order of the columns can be different).
+As of `v3.0.0` collections are to be imported as their own row, instead of as a column header. Use the format below to create/edit your csv (the order of the columns can be different).
 
 - In the example below, Second Work is a child of First Work, while both works are children of Collection
   - If you don't want Second Work to be a child of Collection, don't add the Collection source_identifier as a parent
