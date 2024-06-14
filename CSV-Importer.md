@@ -197,6 +197,8 @@ In Finder, select the CSV and the `files/` folder (`cmd + click` to select multi
 # Configuration and Customization
 
 Please see the [Configuration](https://github.com/samvera-labs/bulkrax/wiki/Configuring-Bulkrax) guide for information on how to configure and customize import. For example, by excluding columns from import, or splitting data on specific delimeters.
+  
+  ```
   Bulkrax.setup do | config |
     # Use the doi field (note: doi must be available on all works and collections).
     config.field_mappings['Bulkrax::CsvParser'] = {
