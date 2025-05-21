@@ -70,7 +70,7 @@ obj.description
 
 ### Deleting Records 
 
-In order to delete a work during a round trip it must be explicitly noted for deletion on the CVS.  On the CSV add a column header entitled “delete” and mark “TRUE” in the column for any work you wish to remove from the system.  The work will be deleted after the document is reimported.  Any value entered into the delete column will delete the work.  
+In order to delete a work during a round trip it must be explicitly noted for deletion on the CSV.  On the CSV add a column header entitled “delete” and mark “TRUE” in the column for any work you wish to remove from the system.  The work will be deleted after the document is reimported.  Any value entered into the delete column will delete the work.  
 
 ![image](https://user-images.githubusercontent.com/10081604/212421761-43c1dff2-a394-447d-9cb9-3435f76767df.png)
 
