@@ -33,8 +33,8 @@ See [Exporters User Interface](https://github.com/samvera/bulkrax/wiki/Exporters
 
 Examples:
 - the title of a work can be updated by changing the value on an exported work and importing
-- an exported work can be added to a collection by adding the Hyrax identifier (from the URL path) to the parents column and importing
-- likewise, an exported work can be removed from a collection by removing the value from the parents column (leaving it blank) and then importing
+- an exported work can be added to a collection by adding the Hyrax identifier for the collection (from the URL path) to the parents column on the work and importing
+- likewise, an exported work can be removed from a collection by removing the value from the parents column on that work (leaving it blank) and then importing
 
 See [Interacting with Metadata](https://github.com/samvera/bulkrax/wiki/Interacting-with-Metadata) for more explanation and examples.
 
