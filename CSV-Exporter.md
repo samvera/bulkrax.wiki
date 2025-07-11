@@ -31,12 +31,12 @@ To verify this we can export a CSV, then import that exported CSV and see that w
 
 See [Exporters User Interface](https://github.com/samvera/bulkrax/wiki/Exporters-User-Interface) for details on creating a new export.
 
-Examples:
-- the title of a work can be updated by changing the value on an exported work and importing
-- an exported work can be added to a collection by adding the Hyrax identifier for the collection (from the URL path) to the parents column on the work and importing
+Examples of updating via round trip:
+- the title of a work can be updated by changing the value on an exported work and then importing
+- an exported work can be added to a collection by adding the Hyrax identifier for the collection (from the URL path) to the parents column on the work and then importing
 - likewise, an exported work can be removed from a collection by removing the value from the parents column on that work (leaving it blank) and then importing
 
-See [Interacting with Metadata](https://github.com/samvera/bulkrax/wiki/Interacting-with-Metadata) for more explanation and examples.
+See [Interacting with Metadata](https://github.com/samvera/bulkrax/wiki/Interacting-with-Metadata) for more explanation and examples of updating via round trip.
 
 If descriptive metadata on works is the only information being updated (no files are being updated and no collection information is being updated), remove all Collection rows and Fileset rows from the updated export before importing the CSV.
 
