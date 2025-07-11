@@ -20,6 +20,9 @@
 **The exporters:**
 * [CSV Exporter](https://github.com/samvera-labs/bulkrax/wiki/CSV-Exporter)
 
+**The database:**
+* [Status Info - Entity Relationship Diagram](https://github.com/samvera-labs/bulkrax/wiki/ERD-Status-Info)
+
 **Machine interfaces:**
 * [JSON API](https://github.com/samvera-labs/bulkrax/wiki/JSON-API)
 * [Command Line Interface](https://github.com/samvera-labs/bulkrax/wiki/CLI)
