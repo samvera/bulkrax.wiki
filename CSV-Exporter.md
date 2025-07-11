@@ -40,8 +40,6 @@ See [Interacting with Metadata](https://github.com/samvera/bulkrax/wiki/Interact
 
 If descriptive metadata on works is the only information being updated (no files are being updated and no collection information is being updated), remove all Collection rows and Fileset rows from the updated export before importing the CSV.
 
-Depending on the version of Bulkrax, the CSV structure when exporting and importing might be different to update descriptive metadata. Create an export, then refer to [CSV Importer](https://github.com/samvera/bulkrax/wiki/CSV-Importer) to verify how to properly supply values from that export when importing.
-
 See [Importers User Interface](https://github.com/samvera/bulkrax/wiki/Importers-User-Interface) for details on creating a new import. The CSV file for the import can be this updated export CSV file.
 
 # Downloadable files
