@@ -50,7 +50,7 @@ In Bulkrax, the representative `work_identifier` attribute must exist on the Wor
 
 There are three ways to set the attribute:
 ​
-1. Allow Bulkrax to use the default `work_identifier` of `source`
+1. Allow Bulkrax to use the default `work_identifier` of `bulkrax_identifier`
 2. Use an existing Hyrax attribute. This can be changed in the local application by setting `source_identifier: true` in the mappings:
   ```
   Bulkrax.setup do | config |
