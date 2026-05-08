@@ -341,6 +341,33 @@ Data hash:
   - The key is prefixed with the name of the object, e.g. `"creator_first_name" => { from: ["creator_first_name"], object: "creator" }`
   - The key is _not_ prefixed with the name of the object, e.g. `"first_name" => { from: ["creator_first_name"], object: "creator" }`
 * nested_type: - the data type of the "value" in the property that maps to the "from" key, if it's not a string (which is the default)
+* nested_attributes: - if set to `true`, the imported data is routed to `parsed_metadata['<object>_attributes']` as a numbered-key hash with `'_destroy' => 'false'` markers per row, instead of the bare `parsed_metadata['<object>']` array. Use this when the receiving form object accepts data through a Reform-style `*_attributes` virtual property (and strips the bare attribute name during deserialization). See "Mapping into form `_attributes` properties" below.
+
+### Mapping into form `_attributes` properties
+
+_Available in Bulkrax versions after v9.4.3 (the most recent release at the time of this writing)._
+
+Some form objects — typically those wrapping a Valkyrie::Resource and exposing nested data through Reform's `_attributes` virtual property — strip the bare attribute name from incoming params and only consume the `*_attributes` form. For those targets, declare `nested_attributes: true` on every sibling field that shares an `object:` value:
+
+``` ruby
+config.field_mappings['Bulkrax::CsvParser'] = {
+  ...,
+  'path'      => { from: ['redirect_path'],      object: 'redirects', nested_attributes: true },
+  'canonical' => { from: ['redirect_canonical'], object: 'redirects', nested_attributes: true },
+  'sequence'  => { from: ['redirect_sequence'],  object: 'redirects', nested_attributes: true },
+}
+```
+
+A row like `redirect_path_1=/foo, redirect_canonical_1=true, redirect_sequence_1=0, redirect_path_2=/bar` produces:
+
+``` ruby
+parsed_metadata['redirects_attributes'] = {
+  '0' => { 'path' => '/foo', 'canonical' => 'true', 'sequence' => '0', '_destroy' => 'false' },
+  '1' => { 'path' => '/bar', '_destroy' => 'false' }
+}
+```
+
+The bare `parsed_metadata['redirects']` key is not populated when the flag is on. Export reads from the resource's bare attribute regardless of the flag, so a single mapping declaration drives both directions.
 
 ## Default field mapping
 
