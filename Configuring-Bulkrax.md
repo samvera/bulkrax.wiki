@@ -345,7 +345,7 @@ Data hash:
 
 ### Mapping into form `_attributes` properties
 
-_Available in Bulkrax versions after v9.4.3 (the most recent release at the time of this writing)._
+_Available in Bulkrax v9.5.0 and later._
 
 Some form objects — typically those wrapping a Valkyrie::Resource and exposing nested data through Reform's `_attributes` virtual property — strip the bare attribute name from incoming params and only consume the `*_attributes` form. For those targets, declare `nested_attributes: true` on every sibling field that shares an `object:` value:
 
