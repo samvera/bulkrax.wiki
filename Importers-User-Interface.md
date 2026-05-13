@@ -6,7 +6,7 @@ This page details information about existing importers. Per row there are 4 clic
 * **Edit** (✏️): takes you to the importer edit page
 * **Delete** (✖️): deletes the importer
 
-# Bulkrax Guided Import - CSV imports only
+# Bulkrax Guided Importer (CSV imports only)
 
 The Guided Import is a step-by-step wizard for setting up a CSV import in Bulkrax. It validates your spreadsheet before anything is written to the repository, surfaces problems with row-by-row detail, and lets you download a CSV of every issue it found so you can hand it back to whoever prepared the data.
 
@@ -26,14 +26,23 @@ If you're scripting imports, automating from another system, or using a non-CSV 
 
 ---
 
+## Before you start: download a CSV template
+
+If you're preparing a new spreadsheet from scratch, click **Download CSV Template** on the Guided Import page. The template is generated from the same model and field configuration your repository uses, so the column headers will line up with what the validator expects.
+
+Open the template in your spreadsheet tool, fill in one row per work or collection, and save it as CSV. You can then upload it in Step 1.
+
+---
+
 ## Step 1 — Upload & Validate
 
 1. From the Importers area, click **Start New Import** to open the Guided Import.
 2. Choose the **admin set** the new records should land in. Validation uses this selection to know which required fields and controlled vocabularies apply.
-3. Upload your data. You have three options:
-   - **A CSV and a ZIP as separate files** — upload both in one step. The CSV describes the metadata; the ZIP holds the binary files referenced in the CSV's `file` column.
+3. Provide your data. You have four options:
+   - **A CSV and a ZIP as separate uploads** — upload both in one step. The CSV describes the metadata; the ZIP holds the binary files referenced in the CSV's `file` column.
    - **A single ZIP** that contains the CSV and the binaries together.
    - **A CSV alone** when your import has no attached files (metadata-only).
+   - **A network path** to data already staged on the server (for example, a shared mount or a directory placed there by an administrator). Enter the path instead of uploading a file. Use this option when your data is too large to upload through the browser, or when it's already in place from another workflow.
 4. Click **Validate**.
 
 ### What gets checked
@@ -61,7 +70,17 @@ The validator runs two layers of checks before anything is written to the reposi
 - **Errors** are problems the importer can't safely guess around — missing required values, duplicate identifiers, broken references, circular relationships.
 - **Warnings** are heads-ups — an existing record will be updated, the default work type will be used, files appear to be missing from the ZIP, an unrecognized column name was found.
 
-Both errors and warnings can be acknowledged with a single checkbox in the validation panel. Once acknowledged, you can proceed to Step 2 with full knowledge of what the importer will do.
+### Overriding errors and warnings
+
+Both errors and warnings can be overridden using the acknowledgment checkbox in the validation panel. Ticking it tells the importer "I've read this; proceed anyway" and unlocks the **Next** button.
+
+You might want to override when:
+
+- **The validator's view is incomplete.** For example, a parent reference fails because the parent record was loaded under a different identifier the validator doesn't know about, or a controlled-vocabulary value is correct but your local authority hasn't been updated to include it yet.
+- **You're intentionally updating existing records.** The `existing_source_identifier` warning fires when a row's identifier already exists in the repository — usually that's exactly what you want, and the override lets you proceed.
+- **You're loading a partial batch on purpose.** A few rows have known issues that will be cleaned up in a later pass, but you want the good rows to import now.
+
+When in doubt, **download the validation errors CSV first** (see below), review it with whoever prepared the data, and only override when you understand what each flagged row will do at import time. Overriding does not change what the importer enforces at run time — strict checks like file paths still apply.
 
 ### About ZIP file structure
 
@@ -84,7 +103,7 @@ Hand this file to whoever prepared the data; they can fix the rows and send back
 
 ## Step 2 — Configure
 
-Once validation passes (or warnings are acknowledged), Step 2 collects the remaining settings:
+Once validation passes — or its errors and warnings have been acknowledged — Step 2 collects the remaining settings:
 
 - **Importer name** — what this import will be called in the importers list.
 - **Visibility** — public, authenticated, or private.
@@ -140,6 +159,24 @@ The validator compares headers against fields known to the configured models and
 **A row was flagged as a duplicate but it's the only row with that identifier.**
 A row can also be flagged with the `existing_source_identifier` *warning* if the identifier already exists in the repository. That's a notice, not a duplicate — the import will update the existing record.
 
+**Network path import fails to find the data.**
+The path must be readable by the user the Bulkrax background workers run as on the server. If the application can't list the directory, the import will fail at start. Confirm permissions with whoever administers the host.
+
+---
+
+## Reporting bugs
+
+If you hit unexpected behavior, please open an issue on the Bulkrax GitHub repository:
+
+**[github.com/samvera/bulkrax/issues](https://github.com/samvera/bulkrax/issues)**
+
+Helpful things to include:
+
+- Bulkrax version and host application (Hyku, Hyrax) version.
+- A redacted sample CSV that reproduces the problem, if possible.
+- The validation report CSV (from **Download validation errors**) when the issue is validation-related.
+- Steps to reproduce, expected behavior, and what actually happened.
+
 ---
 
 ## Quick reference: errors and warnings
@@ -171,7 +208,6 @@ A row can also be flagged with the `existing_source_identifier` *warning* if the
 | Invalid controlled value | Error | A controlled-vocabulary field contains a value not in the authority. |
 | Existing source identifier | Warning | The `source_identifier` already exists; the import will update it. |
 | Default work type used | Warning | The row has no `model`; the default work type will apply. |
-
 
 # Creating a new Importer - Advanced (Legacy) Importer
 
