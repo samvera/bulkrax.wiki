@@ -30,7 +30,7 @@ If you're scripting imports, automating from another system, or using a non-CSV 
 
 If you're preparing a new spreadsheet from scratch, click **Download CSV Template** on the Guided Import page. The template is generated from the same model and field configuration your repository uses, so the column headers will line up with what the validator expects.
 
-Open the template in your spreadsheet tool, fill in one row per work or collection, and save it as CSV. You can then upload it in Step 1.
+Open the template in your spreadsheet tool, remove the unneeded rows and columns, fill in one row per work or collection, and save it as CSV. You can then upload it in Step 1.
 
 ---
 
@@ -86,7 +86,7 @@ When in doubt, **download the validation errors CSV first** (see below), review 
 
 The ZIP can be laid out however you like — files at the root, in subfolders, or nested — and the importer will find them. You can zip the enclosing folder or zip just its contents; a single wrapping directory is stripped automatically.
 
-The paths in your CSV's `file:` column should match where the file sits relative to the CSV. The validator matches by filename and warns if any referenced filename is missing from the ZIP, so you'll catch problems before the import starts.
+The paths in your CSV's `file:` column should match where the file sits relative to the CSV. The validator matches by filename and warns if any referenced filename is missing from the ZIP, so you'll catch problems before the import starts, but it doesn't validate the entire path is correct.
 
 ### Downloading the validation report
 
@@ -119,6 +119,7 @@ Step 3 shows a summary of what's about to happen:
 
 - How many works, collections, and file sets will be created or updated.
 - A confirmation of the admin set chosen in Step 1 and the settings from Step 2.
+- A summary of warnings and errors from the validation step.
 
 Click **Start Import** to enqueue the import as a background job. You'll be redirected to the importers list, where you can watch the import progress.
 
@@ -166,11 +167,7 @@ The path must be readable by the user the Bulkrax background workers run as on t
 
 ## Reporting bugs
 
-If you hit unexpected behavior, please open an issue on the Bulkrax GitHub repository:
-
-**[github.com/samvera/bulkrax/issues](https://github.com/samvera/bulkrax/issues)**
-
-Helpful things to include:
+If you hit unexpected behavior, please open an issue on the Bulkrax GitHub repository using the link on the first page of the guided importer, and fill in as much of the template information as possible, such as:
 
 - Bulkrax version and host application (Hyku, Hyrax) version.
 - A redacted sample CSV that reproduces the problem, if possible.
