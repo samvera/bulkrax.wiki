@@ -352,17 +352,16 @@ Some form objects — typically those wrapping a Valkyrie::Resource and exposing
 ``` ruby
 config.field_mappings['Bulkrax::CsvParser'] = {
   ...,
-  'path'      => { from: ['redirect_path'],      object: 'redirects', nested_attributes: true },
-  'canonical' => { from: ['redirect_canonical'], object: 'redirects', nested_attributes: true },
-  'sequence'  => { from: ['redirect_sequence'],  object: 'redirects', nested_attributes: true },
+  'path'        => { from: ['redirect_path'],        object: 'redirects', nested_attributes: true },
+  'display_url' => { from: ['redirect_display_url'], object: 'redirects', nested_attributes: true },
 }
 ```
 
-A row like `redirect_path_1=/foo, redirect_canonical_1=true, redirect_sequence_1=0, redirect_path_2=/bar` produces:
+A row like `redirect_path_1=/foo, redirect_display_url_1=true, redirect_path_2=/bar` produces:
 
 ``` ruby
 parsed_metadata['redirects_attributes'] = {
-  '0' => { 'path' => '/foo', 'canonical' => 'true', 'sequence' => '0', '_destroy' => 'false' },
+  '0' => { 'path' => '/foo', 'display_url' => 'true', '_destroy' => 'false' },
   '1' => { 'path' => '/bar', '_destroy' => 'false' }
 }
 ```
