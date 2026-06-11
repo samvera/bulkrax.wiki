@@ -342,6 +342,7 @@ Data hash:
   - The key is _not_ prefixed with the name of the object, e.g. `"first_name" => { from: ["creator_first_name"], object: "creator" }`
 * nested_type: - the data type of the "value" in the property that maps to the "from" key, if it's not a string (which is the default)
 * nested_attributes: - if set to `true`, the imported data is routed to `parsed_metadata['<object>_attributes']` as a numbered-key hash with `'_destroy' => 'false'` markers per row, instead of the bare `parsed_metadata['<object>']` array. Use this when the receiving form object accepts data through a Reform-style `*_attributes` virtual property (and strips the bare attribute name during deserialization). See "Mapping into form `_attributes` properties" below.
+* name: - (alias `row_key:`) the key the value is stored under _inside_ an `object:` row. By default this is the mapping key itself (the key on the left of the `=>`). Override it when two different objects each need a row key with the same name — see "Reusing a row key across objects" below.
 
 ### Mapping into form `_attributes` properties
 
@@ -367,6 +368,38 @@ parsed_metadata['redirects_attributes'] = {
 ```
 
 The bare `parsed_metadata['redirects']` key is not populated when the flag is on. Export reads from the resource's bare attribute regardless of the flag, so a single mapping declaration drives both directions.
+
+#### Reusing a row key across objects
+
+_Available in Bulkrax v9.5.1 and later._
+
+Each `object:` mapping involves two keys:
+
+- the **mapping key** — the key on the left of the `=>`. It must be unique across the whole field mapping (it is a Ruby Hash, so a repeated key would overwrite the earlier one).
+- the **row key** — the key the value is stored under _inside_ the object's row (e.g. the `'title'` in `{ '0' => { 'title' => 'Dr' } }`). This is the key the receiving form or resource reads.
+
+By default the row key is the same as the mapping key. That is fine until two different objects each need a row key with the same name — for example a `title` inside both a `participants` object and a `relationships` object. You cannot write two mapping entries both keyed `'title'`; the second would overwrite the first.
+
+The `name:` option (alias `row_key:`) sets the row key explicitly, so the mapping key can stay unique while the row key is shared:
+
+```ruby
+config.field_mappings['Bulkrax::CsvParser'] = {
+  ...,
+  # mapping key: participant_title (unique)        row key: title
+  'participant_title'  => { from: ['participant_title'],  object: 'participants',  nested_attributes: true, name: 'title' },
+  # mapping key: relationship_title (unique)       row key: title
+  'relationship_title' => { from: ['relationship_title'], object: 'relationships', nested_attributes: true, name: 'title' },
+}
+```
+
+A row with `participant_title_1=Dr, relationship_title_1=Companion study` produces:
+
+```ruby
+parsed_metadata['participants_attributes']  = { '0' => { 'title' => 'Dr',              '_destroy' => 'false' } }
+parsed_metadata['relationships_attributes'] = { '0' => { 'title' => 'Companion study', '_destroy' => 'false' } }
+```
+
+Both values land under `title`, each in its own object, while the mapping keys stay unique. `name:` also resolves a clash with an existing top-level mapping key — for example mapping a compound `license` row key when a scalar `license` mapping already exists: give the compound entry a unique mapping key and set `name: 'license'`.
 
 
 ## Default field mapping
