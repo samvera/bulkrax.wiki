@@ -7,6 +7,7 @@
 * [Controlled Fields](https://github.com/samvera-labs/bulkrax/wiki/Controlled-Fields)
 * [Interacting with Metadata](https://github.com/samvera-labs/bulkrax/wiki/Interacting-with-Metadata)
 * [Visibility, Embargoes, and Leases](https://github.com/samvera/bulkrax/wiki/Visibility,-Embargoes,-and-Leases)
+* [Using Bulkrax without Hyrax](https://github.com/samvera/bulkrax/wiki/Using-Bulkrax-without-Hyrax)
 
 **The importers:**
 * [Bulkrax::ImporterJob Overview](https://github.com/samvera-labs/bulkrax/wiki/Bulkrax::ImporterJob-Overview)
