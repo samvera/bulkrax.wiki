@@ -8,7 +8,7 @@ Bulkrax creates, finds and updates records through an object factory, set with `
 
 You can build the factory in one of two ways:
 
-- **Subclass `Bulkrax::ObjectFactory`**, which is written for ActiveFedora. Your application then needs ActiveFedora, which brings in ActiveTriples, and a Solr index for exports. Override the methods whose ActiveFedora behavior does not suit your models.
+- **Subclass `Bulkrax::ObjectFactory`**, which is written for ActiveFedora. Your application then needs ActiveFedora, which brings in ActiveTriples, and a Solr index for exports. `Bulkrax::ObjectFactory` creates and updates works through Hyrax's actor stack, so your subclass must override either `create` and `update`, or `create_work` and `update_work`. Override any other methods whose ActiveFedora behavior does not suit your models.
 - **Implement `Bulkrax::ObjectFactoryInterface` yourself**, for an application without ActiveFedora. Bulkrax calls at least these class methods:
   - `find(id)`, which raises `Bulkrax::ObjectFactoryInterface::ObjectNotFoundError` when nothing matches
   - `save!(resource:, user:)`, `update_index(resources:)` and `publish(event:, **)`
