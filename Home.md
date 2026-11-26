@@ -4,6 +4,7 @@ Bulkrax imports and exports records in bulk for Hyrax and Hyku repositories, and
 
 For collection managers who import and export records.
 
+* [Getting Started](Getting-Started): what Bulkrax does, the words these pages use, and where to start.
 * [Importers User Interface](Importers-User-Interface): create, validate, run, and re-run imports, including Guided Import.
 * [CSV Importer](CSV-Importer): how to lay out a CSV, its columns, relationships, and files.
 * [Interacting with Metadata](Interacting-with-Metadata): updating, clearing, and deleting records through an import.
@@ -11,6 +12,7 @@ For collection managers who import and export records.
 * [Controlled Fields](Controlled-Fields): fields whose values must come from a list, such as rights statements.
 * [BagIt Importer](BagIt-Importer): importing BagIt bags.
 * [XML Importer](XML-Importer): importing XML records.
+* [OAI Importer](OAI-Importer): harvesting records from an OAI-PMH feed.
 * [Exporters User Interface](Exporters-User-Interface): create and download exports.
 * [CSV Exporter](CSV-Exporter): what an exported CSV contains, and re-importing it.
 * [BagIt Exporter](Bagit-Exporter): exporting records as BagIt bags.

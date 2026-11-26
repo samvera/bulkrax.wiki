@@ -1,382 +1,135 @@
-Bulkrax can import from a CSV file that follows the following guidelines.
+This page explains how to lay out a CSV for import: which columns it needs, how to give a field several values, how to relate records to each other, and how to attach files. To run the import, see [Importers User Interface](Importers-User-Interface).
 
-# Required fields
+**On this page**
 
-* The CSV MUST have a header row to uniquely identify the record.
-* This header row MUST have a field representing the `source_identifier`, containing a _**unique**_ identifier for the item. (refer to the below for more detail)
-* The CSV MUST have a `title` column
-* There MUST be something in the field representing the `source_identifier` and `title` for all works (unless you are auto generating source_identifiers in the bulkrax config file)
+* [Required columns](#required-columns)
+* [Other columns](#other-columns)
+  * [Work type: the `model` column](#work-type-the-model-column)
+  * [Several values in one field](#several-values-in-one-field)
+* [Collections and relationships](#collections-and-relationships)
+* [Files](#files)
+  * [Attaching files to a work](#attaching-files-to-a-work)
+  * [File sets: files with their own metadata](#file-sets-files-with-their-own-metadata)
+  * [Files in a ZIP](#files-in-a-zip)
+  * [Files already on the server](#files-already-on-the-server)
+* [Updating and deleting records](#updating-and-deleting-records)
+* [For administrators](#for-administrators)
 
-## Source Identifier
-​Refer to https://github.com/samvera/bulkrax/wiki/Configuring-Bulkrax#source-identifier.
+The easiest starting point is the CSV template. Guided Import offers **Download a CSV template for your tenant**, and the advanced importer form offers **Generate CSV Import Template**. The template has one column for each field your repository accepts, and its second row explains each column, including whether it takes several values in one cell.
 
-# Supported fields
+# Required columns
 
-All columns will be imported if the column name matches an existing metadata property in Hyrax, eg. title, creator, etc.
+* **`source_identifier`**: a unique identifier for each row. Bulkrax uses it to recognize a record on later imports: if a record with this identifier already exists, the row updates it instead of creating a new one. Keep the same identifier for a record every time you import it. Your administrator may have given this column another name; see [Configuring Bulkrax: Source Identifier](Configuring-Bulkrax#source-identifier).
+* **`title`**: every row needs a title, including rows that update an existing record.
 
-In addition, the following columns will be imported:
+Your repository may require other fields for some work types. Guided Import checks these for you.
 
-* collection or collection_# (deprecated in `v3.0.0`)
-* file or file_#
-* file_url or file_url_#
-* remote_files
-* model
+A row with a blank `source_identifier` is not imported, unless your administrator has set Bulkrax to create identifiers for blank cells.
 
+# Other columns
 
-# Properties with multiple values
-A property's value is most often a single string or an array of strings. We are also accounting for the value being an array of hashes. Refer to the [field mapping](https://github.com/samvera/bulkrax/wiki/Configuring-Bulkrax#field-mappings) for more configuration details on how to handle these use cases.
+Any column whose header matches a field of the row's work type is imported, such as `creator`, `description` or `subject`. Headers are case-sensitive, so use the names exactly as the template shows them. Your administrator may also have given fields other column names; the template uses the names your repository accepts.
 
-There are two ways that a property with multiple values can be imported.
+A column that matches no field is ignored. Guided Import lists such columns as warnings so you can check for typos.
 
-### Single Header
-| contributor | language | license |
-| --- | --- | --- |
-| Aaliyah; Ruth | En | cc3.0 |
+## Work type: the `model` column
 
+The `model` column says what each row creates: a work type such as `GenericWork` or `Image`, `Collection`, or `FileSet`. It is optional; a row without it uses the repository's default work type.
 
-### Multiple Headers
-| contributor_1 | contributor_2 |language | license |
+`FileSet` and `Collection` may also be written as `Hyrax::FileSet` and `CollectionResource`, in any capitalization.
+
+## Several values in one field
+
+There are two ways to give a field more than one value.
+
+**Numbered columns** work for every field. Add a number to the column name for each value:
+
+| source_identifier | title | creator_1 | creator_2 |
 | --- | --- | --- | --- |
-| Aaliyah | Ruth | En | cc3.0 |
+| work_1 | My Work | Smith, Jane | Jones, Ruth |
 
-# Collections
-As of `v3.0.0` collections are to be imported as their own row, instead of as a column header. Use the format below to create/edit your csv (the order of the columns can be different).
+**One cell with a separator** works only for fields your administrator has set up to split. The template's explanation row says, for each column, whether it splits and on which characters. A field that is not set up to split keeps the whole cell as one value, so `Smith, Jane; Jones, Ruth` becomes a single creator.
 
-- In the example below, Second Work is a child of First Work, while both works are children of Collection
-  - If you don't want Second Work to be a child of Collection, don't add the Collection source_identifier as a parent
-- Collections can also be children of other collections
-- A "children" column can also be used to establish relationships, but you would use "parents" _or_ "children". Not both.
-- The character separating multiple source identifiers can be a `;`, `|` or whatever value has been established as the delimiter for the parents/children field in your [bulkrax.rb mapping](https://github.com/samvera/bulkrax/wiki/Configuring-Bulkrax#field-mappings)
+# Collections and relationships
 
-| source_identifier | model | title | description | parents |
-| --- |  --- |  --- |  --- | --- |
-| collection_1 | Collection | First Collection | This will be the collection's description | |
-| work_1 | Work | First Work | This is a work  | collection_1 |
-| | Work | Second Work | This is another work  | work_1 ; collection_1 |
+Each collection is a row of its own, with `model` set to `Collection`. To put a work or collection inside another record, give the other record's identifier in the `parents` column. You can use a `children` column instead, or both, to list a record's children.
 
-### Caveats
-- Since a collection is imported as a row with its own metadata now, you must give the collection a source_identifier value to reference in the "parents" column of whatever work(s) you want to belong to it
-- If you are importing works into an existing collection, you don't need the collection row. You must still reference either the `source_identifier` or `id` already attached to that collection in the "parents" column of the work(s) and/or collection(s).
-
-## Deprecated in v.3.0.0
-A column titled `collection` will be used to define which collection imported works should be added to. Works are added to collections based on the collection's source_identifier, which would be provided in the `collection` field on the csv. To create a new collection, put the title in the `collection` field.
-
-Multiple collections can be supplied.
-
-If the value provided matches a value found in the `system_identifier_field` of an existing collection, then works will be added to that collection. If not, a new collection will be created and both title and `system_identifier_field` will be set to the value supplied in the collection column.
-
-For example
-
-| source_identifier | title | collection |
-|---|---|---|
-| imported_work_1 | Work One | Collection One |
-| imported_work_2 | Work Two | Collection One; Collection Two |
-
-In the first row (after the header), the Work being imported will be added to Collection One, and in the second, to both Collection One and Collection Two.
-
-If either of those already exist, then the existing collection is used. If not, a new one is created.
-
-# Model
-
-The model column is used to determine the work type. It is not required. In it's absence, either the field mapping or default_work_type will be used. Read more about these in the [Configuration](https://github.com/samvera/bulkrax/wiki/Configuring-Bulkrax#default-work-type) guide.
-
-# Importing Files
-
-## Method 1
-
-#### _This method is capable of importing files and assigning them to works, but is incapable of assigning metadata to the files themselves_
-
-Files will be imported from a column called `file_#`, `file_url_#`  or `remote_files` if they are present.
-
-The `file_#` columns will each contain a single filename (these must be unique). Multiple files can be imported, by using additional numerated headers.
-
-The `file_url_#` columns will each contain a single URL to a file which will be downloaded and imported (these must be unique). Multiple files can be imported, by using additional numerated headers.
-
-The `remote_files` column will contain one or more URLs to files which will be downloaded and imported. Multiple files can be imported, if separated by a pipe (|). (Semi-colons are valid URL syntax so don't use it as the separator. URLs themselves MUST NOT contain pipes).
-
-## Method 2
-
-#### _This method is capable of importing files, assigning them to works, and assigning metadata to the files themselves_
-
-One or more files can up uploaded into a set that contains metadata. This is referred to as a "File Set".
-
-**NOTE:** Currently (as of v2.1), this method _does not support_ the `file_url_#` and `remote_files` columns mentioned in [Method 1](https://github.com/samvera/bulkrax/wiki/CSV-Importer#method-1). Only the `file_#` column is supported. See the [Important Configuration Details](https://github.com/samvera/bulkrax/wiki/CSV-Importer#important-configuration-details) section below for more details on how to use the `file_#` column.
-
-The following are required to import File Sets:
-
-- A unique [source_identifier](https://github.com/samvera/bulkrax/wiki/CSV-Importer#source-identifier)
-- The value "FileSet" (no spaces) in the configured [model column](https://github.com/samvera/bulkrax/wiki/CSV-Importer#model)
-- One or more file names in the [file column](https://github.com/samvera/bulkrax/wiki/CSV-Importer#supported-fields)
-- An [identifier for the parent](https://github.com/samvera/bulkrax/wiki/Configuring-Bulkrax#parent-child-relationship-field-mappings) work that the File Set will be assigned to
-  - This identifier could be the Work's Bulkrax `source_identifier` or its ID
-
-Example CSV:
-
-| source_identifier | model | file | parent | title | description |
-| ----------------- | ----- | ---- | ------ | ----- | ----------- |
-| work_1 | Work | | | My Work | This is a work |
-| file_set_1 | FileSet | image_1.png | work_1 | My FileSet | This is a file set |
-
-## Important Configuration Details
-
-**Regardless of which method you choose to ingest files, the following rules apply**
-
-### Files Location
-
-If imported from a pre-existing server location, files MUST be placed in a directory called `files` relative to the location of the CSV file.  By default, Bulkrax will process the `file` column in the provided CSV or treat all `file_<number>` (e.g. `file_0`, `file_1`, file_2`) columns as the columns for filenames.
-
-Below is an example of the current directory with the file `metadata.csv` and the sub-directory `files` containing two `.tif` files. When the `metadata.csv` has a column `file`, you can provide one or more filenames (separated by `;`).
-
-```
-.
-├── files
-│   ├── P000001.tif
-│   └── P000002.tif
-└── metadata.csv
-```
-
-With the above current directory, when our `metadata.csv` looks as follows, we'd ingest one work and attach those two files to the work.
-
-```csv
-file,                      title
-P000001.tif; P000002.tif,  My Work
-```
-
-Alternatively if we have the same current directory, when our `metadata.csv` looks as follows, we'd ingest two works and attach one file to each work.
-
-```csv
-file,         title
-P000001.tif,  My Work
-P000002.tif,  My Other Work
-```
-
-With another example:
-
-| source_identifier | title | creator | publisher | file |
-|---|---|---|---|---|
-| first_work | First work title | Smith, John | Faber and Faber | document.pdf |
-| second_work | Second work title | Jones, David | Macmillan | firstdocument.docx; seconddocument.pdf |
-| third_work | Third work title | Other, A.N. | Penguin | |
-
-If the CSV to be imported is written to the server at:
-
-```
-/tmp/imports/1/csv-to-be-imported.csv
-```
-
-The files would be at:
-
-```
-/tmp/imports/1/files/document.pdf
-/tmp/imports/1/files/firstdocument.docx
-/tmp/imports/1/files/seconddocument.pdf
-```
-
-The third_work does not have any associated files.
-
-If uploading using Browse Everything, the location of the files will be handled by the system.
-
-### Importing from a Zip file
-
-A Zip file containing a single CSV and a folder named `files/` can be imported by the CSV Importer. The structure of the Zip is very important and is as follows:
-
-```
-metadata.csv
-files/
-  |
-  file_1.png
-  file_2.jpg
-```
-
-_See the [Files Location](#files-location) guide for how to reference the files within the CSV_
-
-In Finder, select the CSV and the `files/` folder (`cmd + click` to select multiple items), right click, and select Compress. This will create the Zip file that will be imported.
-
-**NOTE:** The names of the files themselves don't matter, as long as they match what's in the `files` column in the CSV. Likewise, the name of the CSV does not matter. However, the name of the folder containing the files does matter and should be written exactly as "files" (lowercase and plural). Also, the structure of the Zip is important; for example, if you compress a directory containing the CSV and the `files/` folder, it will not import properly.
-
-# Configuration and Customization
-
-Please see the [Configuration](https://github.com/samvera/bulkrax/wiki/Configuring-Bulkrax) guide for information on how to configure and customize import. For example, by excluding columns from import, or splitting data on specific delimeters.
-  
-  ```
-  Bulkrax.setup do | config |
-    # Use the doi field (note: doi must be available on all works and collections).
-    config.field_mappings['Bulkrax::CsvParser'] = {
-      'bulkrax_identifier' => { from: ['original_identifier'], source_identifier: true }
-    }
-  end
-  ```
-
-- Allow Bulkrax to create the `source_identifier`
-  - If there isn't a field that's available and unique across all Works and Collections, Bulkrax can make a custom field. An example of how this can be changed in the local application as follows:
-  ```
-    config.fill_in_blank_source_identifiers = ->(obj, index) { "#{Site.instance.account.name}-#{obj.importerexporter.id}-#{index}" }
-    config.field_mappings['Bulkrax::CsvParser'] = {
-      'bulkrax_identifier' => { from: ['original_identifier'], source_identifier: true }
-    }
-  ```
-  - You will also need to add the following to "app/indexers/shared_indexer" in your local app
-  ```
-  solr_doc[Solrizer.solr_name('bulkrax_identifier', :facetable)] = object.bulkrax_identifier
-  ```
-
-# Supported fields
-
-All columns will be imported if the column name matches an existing metadata property in Hyrax, eg. title, creator, etc.
-
-In addition, the following columns will be imported:
-
-* collection or collection_# (deprecated in `v3.0.0`)
-* file or file_#
-* file_url or file_url_#
-* remote_files
-* model
-
-# Properties with multiple values
-A property's value is most often a single string or an array of strings. We are also accounting for the value being an array of hashes. Refer to the [field mapping](https://github.com/samvera/bulkrax/wiki/Configuring-Bulkrax#field-mappings) for more configuration details on how to handle these use cases.
-
-There are two ways that a property with multiple values can be imported.
-
-### Single Header
-| contributor | language | license |
-| --- | --- | --- |
-| Aaliyah; Ruth | En | cc3.0 |
-
-
-### Multiple Headers
-| contributor_1 | contributor_2 |language | license |
+| source_identifier | model | title | parents |
 | --- | --- | --- | --- |
-| Aaliyah | Ruth | En | cc3.0 |
+| collection_1 | Collection | First Collection | |
+| work_1 | GenericWork | First Work | collection_1 |
+| work_2 | GenericWork | Second Work | work_1 |
+| work_3 | GenericWork | Third Work | collection_1 |
 
-# Collections
-As of `v.3.0.0` collections are to be imported as their own row, instead of as a column header. Use the format below to create/edit your csv (the order of the columns can be different).
+Here `work_1` and `work_3` belong to the collection, and `work_2` is a child of `work_1` only. Collections can also belong to other collections.
 
-- In the example below, Second Work is a child of First Work, while both works are children of Collection
-  - If you don't want Second Work to be a child of Collection, don't add the Collection source_identifier as a parent
-- Collections can also be children of other collections
-- A "children" column can also be used to establish relationships, but you would use "parents" _or_ "children". Not both.
-- The character separating multiple source identifiers can be a `;`, `|` or whatever value has been established as the delimiter for the parents/children field in your [bulkrax.rb mapping](https://github.com/samvera/bulkrax/wiki/Configuring-Bulkrax#field-mappings)
+* A parent or child can be another row in the same CSV or a record already in the repository.
+* To refer to a record already in the repository, use its `source_identifier` if Bulkrax imported it, or its id otherwise. A collection created through the repository's own forms has no `source_identifier`, so use its id.
+* To give a row more than one parent, use numbered columns: `parents_1`, `parents_2`. A single `parents` cell holds one identifier unless your administrator has set it up to split.
+* Relationships are made after the records themselves, a few minutes after the import's records are created.
 
-| source_identifier | model | title | description | parents |
-| --- |  --- |  --- |  --- | --- |
-| collection_1 | Collection | First Collection | This will be the collection's description | |
-| work_1 | Work | First Work | This is a work  | collection_1 |
-| | Work | Second Work | This is another work  | work_1 ; collection_1 |
+An import adds relationships; it does not remove them. Leaving a `parents` cell blank does not take a record out of a collection. Remove it in the repository instead.
 
-### Caveats
-- Since a collection is imported as a row with its own metadata now, you must give the collection a source_identifier value to reference in the "parents" column of whatever work(s) you want to belong to it
-- If you are importing works into an existing collection, you don't need the collection row. You must still reference either the `source_identifier` or `id` already attached to that collection in the "parents" column of the work(s) and/or collection(s).
+# Files
 
-## Deprecated in v.3.0.0
-A column titled `collection` will be used to define which collection imported works should be added to. Works are added to collections based on the collection's source_identifier, which would be provided in the `collection` field on the csv. To create a new collection, put the title in the `collection` field.
+## Attaching files to a work
 
-Multiple collections can be supplied.
+Name the files in a `file` column. Several files can go in numbered columns (`file_1`, `file_2`) or in one cell, separated by `|`, `;` or `:` unless your administrator has chosen other separators. Because `:` separates files by default, file names must not contain a colon. Avoid spaces in file names too.
 
-If the value provided matches a value found in the `system_identifier_field` of an existing collection, then works will be added to that collection. If not, a new collection will be created and both title and `system_identifier_field` will be set to the value supplied in the collection column.
+Your administrator may have given the `file` column another name, such as `item`; the template shows the name your repository uses.
 
-For example
+To attach a file from the web instead, put its URL in a `remote_files` column. Use one URL per cell, with numbered columns for more than one.
 
-| source_identifier | title | collection |
-|---|---|---|
-| imported_work_1 | Work One | Collection One |
-| imported_work_2 | Work Two | Collection One; Collection Two |
+## File sets: files with their own metadata
 
-In the first row (after the header), the Work being imported will be added to Collection One, and in the second, to both Collection One and Collection Two.
+To give a file its own title or other metadata, import it as a file set: a row with `model` set to `FileSet`, the file in its `file` column, and its work in `parents`.
 
-If either of those already exist, then the existing collection is used. If not, a new one is created.
+| source_identifier | model | title | file | parents |
+| --- | --- | --- | --- | --- |
+| work_1 | GenericWork | My Work | | |
+| file_set_1 | FileSet | Front cover | cover.jpg | work_1 |
+| file_set_2 | FileSet | Back cover | back.jpg | work_1 |
 
-# Model
+* Give each file set row one file.
+* A file set's parent must be a work. It can be a row in the same CSV or an existing work, by `source_identifier` or id.
+* A file set row may use `remote_files` instead of `file`.
 
-The model column is used to determine the work type. It is not required. In it's absence, either the field mapping or default_work_type will be used. Read more about these in the [Configuration](https://github.com/samvera/bulkrax/wiki/Configuring-Bulkrax#default-work-type) guide.
+## Files in a ZIP
 
-# Importing Files
+When you upload a ZIP, Bulkrax finds files this way:
 
-## Method 1
+* **A ZIP with the CSV inside it.** The CSV must be at the top of the ZIP, and it must be the only CSV there. Put the files beside it or inside a folder named `files`:
 
-#### _This method is capable of importing files and assigning them to works, but is incapable of assigning metadata to the files themselves_
+  ```
+  metadata.csv              metadata.csv
+  photo.jpg                 files/
+  report.pdf                  photo.jpg
+                              report.pdf
+  ```
 
-Files will be imported from a column called `file_#`, `file_url_#`  or `remote_files` if they are present.
+  Both layouts work, and the whole set may sit inside one folder. To make the ZIP on a Mac, select the CSV and the files (or the `files` folder), right-click, and choose **Compress**.
+* **A CSV and a separate ZIP of files.** The ZIP holds only the files, at its top level or inside one folder.
 
-The `file_#` columns will each contain a single filename (these must be unique). Multiple files can be imported, by using additional numerated headers.
+In both cases:
 
-The `file_url_#` columns will each contain a single URL to a file which will be downloaded and imported (these must be unique). Multiple files can be imported, by using additional numerated headers.
+* In the CSV, give only the file name (`photo.jpg`), not a folder path. Files inside other folders are not found.
+* Spaces in file names are changed to underscores when the ZIP is unpacked. Leave spaces out of file names to avoid surprises.
+* macOS adds hidden files (`__MACOSX`, `.DS_Store`) to ZIPs; Bulkrax ignores them.
 
-The `remote_files` column will contain one or more URLs to files which will be downloaded and imported. Multiple files can be imported, if separated by a pipe (|). (Semi-colons are valid URL syntax so don't use it as the separator. URLs themselves MUST NOT contain pipes).
+## Files already on the server
 
-## Method 2
-
-#### _This method is capable of importing files, assigning them to works, and assigning metadata to the files themselves_
-
-One or more files can up uploaded into a set that contains metadata. This is referred to as a "File Set".
-
-**NOTE:** Currently (as of v2.1), this method _does not support_ the `file_url_#` and `remote_files` columns mentioned in [Method 1](https://github.com/samvera/bulkrax/wiki/CSV-Importer#method-1). Only the `file_#` column is supported. See the [Important Configuration Details](https://github.com/samvera/bulkrax/wiki/CSV-Importer#important-configuration-details) section below for more details on how to use the `file_#` column.
-
-The following are required to import File Sets:
-
-- A unique [source_identifier](https://github.com/samvera/bulkrax/wiki/CSV-Importer#source-identifier)
-- The value "FileSet" (no spaces) in the configured [model column](https://github.com/samvera/bulkrax/wiki/CSV-Importer#model)
-- One or more file names in the [file column](https://github.com/samvera/bulkrax/wiki/CSV-Importer#supported-fields)
-- An [identifier for the parent](https://github.com/samvera/bulkrax/wiki/Configuring-Bulkrax#parent-child-relationship-field-mappings) work that the File Set will be assigned to
-  - This identifier could be the Work's Bulkrax `source_identifier` or its ID
-
-Example CSV:
-
-| source_identifier | model | file | parent | title | description |
-| ----------------- | ----- | ---- | ------ | ----- | ----------- |
-| work_1 | Work | | | My Work | This is a work |
-| file_set_1 | FileSet | image_1.png | work_1 | My FileSet | This is a file set |
-
-## Important Configuration Details
-
-**Regardless of which method you choose to ingest files, the following rules apply**
-
-### Files Location
-
-If imported from a pre-existing server location, files MUST be placed in a directory called `files` relative to the location of the CSV file.
-
-If uploading using Browse Everything, the location of the files will be handled by the system.
-
-For example:
-
-| source_identifier | title | creator | publisher | file |
-|---|---|---|---|---|
-| first_work | First work title | Smith, John | Faber and Faber | document.pdf |
-| second_work | Second work title | Jones, David | Macmillan | firstdocument.docx; seconddocument.pdf |
-| third_work | Third work title | Other, A.N. | Penguin | |
-
-If the CSV to be imported is located at
+If your administrator has placed the CSV on the server, the files must be in a folder named `files` beside it:
 
 ```
-/tmp/imports/1/csv-to-be-imported.csv
+/imports/batch_1/metadata.csv
+/imports/batch_1/files/photo.jpg
+/imports/batch_1/files/report.pdf
 ```
 
-The files would be at:
-```
-/tmp/imports/1/files/document.pdf
-/tmp/imports/1/files/firstdocument.docx
-/tmp/imports/1/files/seconddocument.pdf
-```
+# Updating and deleting records
 
-The third_work does not have any associated files.
+A row whose `source_identifier` matches an existing record updates that record. To update or clear particular fields, or to delete records, see [Interacting with Metadata](Interacting-with-Metadata).
 
-### Importing from a Zip file
+# For administrators
 
-A Zip file containing a single CSV and a folder named `files/` can be imported by the CSV Importer. The structure of the Zip is very important and is as follows:
-
-```
-metadata.csv
-files/
-  |
-  file_1.png
-  file_2.jpg
-```
-
-_See the [Files Location](#files-location) guide for how to reference the files within the CSV_
-
-In Finder, select the CSV and the `files/` folder (`cmd + click` to select multiple items), right click, and select Compress. This will create the Zip file that will be imported.
-
-**NOTE:** The names of the files themselves don't matter, as long as they match what's in the `files` column in the CSV. Likewise, the name of the CSV does not matter. However, the name of the folder containing the files does matter and should be written exactly as "files" (lowercase and plural). Also, the structure of the Zip is important; for example, if you compress a directory containing the CSV and the `files/` folder, it will not import properly.
-
-# Configuration and Customization
-
-Please see the [Configuration](https://github.com/samvera/bulkrax/wiki/Configuring-Bulkrax) guide for information on how to configure and customize import. For example, by excluding columns from import, or splitting data on specific delimeters.
+Which columns exist, their alternate names, which fields split and on what, and which column holds the source identifier are all set in the Bulkrax field mappings. See [Configuring Bulkrax](Configuring-Bulkrax), especially [Field mappings](Configuring-Bulkrax#field-mappings) and [Source Identifier](Configuring-Bulkrax#source-identifier).

@@ -1,81 +1,98 @@
-# Common Errors
+This page lists common import errors, what they mean, and how to fix them. The first part is for anyone running imports; the second part is for administrators with access to the server.
 
-* If you want to clear a running import or export, you MUST stop the background worker before clearing the jobs. Both sidekiq and delayed job will "hold" jobs that are being run and requeue them if they fail. Stopping the workers and then removing any jobs in the retry or importer/exporter queue will allow you to stop an import or export that is not going well. 
+To find an error, open the importer and look at the entries with status **Failed**. Click an entry's identifier to see its error, under **Errors**. Validation messages from Guided Import are explained in [Importers User Interface](Importers-User-Interface#quick-reference-validation-problems).
 
-* **Error: RuntimeError - File /app/samvera/hyrax-webapp/tmp/originals/kentuckymaps_Image/files/LouAtlas1884_Cover.jpg does not exist**
-   * How to resolve: It’s most likely because the value in the CSV's file column does not match the name of the file in the files directory. When the values are changed to match respectively, the importer will get past these errors. For this specific example, the value in the file column (originally LouAtlas1884_Cover.jpg) had to be changed to match the name of the file in the files directory, which was named LouAtlas1884_AtlasCover
-* **Error: StandardError - Missing required elements, required elements are: title, source_identifier**
-   * How to resolve: This error occurs when a CSV is missing required columns or the columns weren’t mapped correctly in the Bulkrax config. Add the required columns to resolve this issue.
-* **Error: ActiveFedora::ObjectNotFoundError - Couldn't find Collection with 'id'=218e37fd-c7a1-4677-ac20-e3415fc33349**
-   * How to resolve: This is a user error where the collection they specified does not actually exist. Create the required collection or use another collection to resolve this issue.
-* **Error: StandardError - Missing required elements, missing element(s) are: title**
-   * How to resolve: In the CSV, the title heading does not exist or it’s been left blank. Fix the required title to resolve this issue.
-* **Error: Zip::DestinationFileExistsError - Destination '/data/tmp/shared/imports/import_216_20211012173943_378/i67_original_2/files/.DS_Store' already exists**
-   * How to resolve: This is an error that occurs specifically in MacOS and should now be resolved in newer versions of Bulkrax. Try zipping your file on a windows machine or using the terminal to zip you files (ex. `zip -r data.zip . -x ".DS_Store" -x "__MACOSX"`). If this error is still occurring or you are uncomfortable using the terminal, please contact your dev/IT person.
-* **Error: any ldp error, e.g. ldp::GONE error**
-   * How to resolve: LDP errors are usually errors that occur when a connection to Fedora can’t be made or two items are being saved at the same time. To resolve this, check that your Fedora connection is working correctly. If it is and you are still receiving this error, contact your dev/IT person and give them that information.
-* **Hyrax::LockManager::UnableToAcquireLockError**
-  * Potential solution: This is tricky when adding lots of FileSets to the same work. One thing we have done (since actual file saving / derivatives take time to process) is to scatter the import list. If you have 400 file sets on 100 works, sort them by something besides which work they go to so that they get queued with fewer trying to save to the same work at the same time.
+**On this page**
 
+* [For everyone](#for-everyone)
+  * [The import fails before any rows run](#the-import-fails-before-any-rows-run)
+  * [A row fails](#a-row-fails)
+  * [Relationships are missing](#relationships-are-missing)
+* [For administrators](#for-administrators)
+  * [Stopping an import or export](#stopping-an-import-or-export)
+  * [Rows fail with a lock error](#rows-fail-with-a-lock-error)
+  * [Errors from ActiveFedora repositories](#errors-from-activefedora-repositories)
+  * [Checking an importer from the Rails console](#checking-an-importer-from-the-rails-console)
 
+# For everyone
 
-# Importer Errors
+## The import fails before any rows run
 
-Whilst Errors with Entry build are logged against the db record, errors for the Importer are not (yet, this work is imminent). 
+**"File .../files/photo.jpg does not exist"**
+A file named in the CSV is not where Bulkrax looks for it. Check that the name in the CSV matches the file exactly, including capitalization and extension, and that the file is beside the CSV or in its `files` folder. See [Files in a ZIP](CSV-Importer#files-in-a-zip).
 
-The following can be run in the `rails console` to help figure out the status of an Importer.
+**"Missing at least one required element, missing element(s) are: title"**
+The CSV has no column for a required field. Add the column (usually `title` or `source_identifier`).
 
-```
+**"Failed with Invalid Records" and "Missing source_identifier for ..."**
+One or more rows have no `source_identifier`. Fill it in for every row.
 
-# Find the Importer
-> i = Bulkrax::Importer.find(IMPORTER_ID)
+## A row fails
 
-# Is the Import valid? 
-# If false, check what the valid_import? method is doing to see what might have gone wrong
-> i.valid_import?
+**"Missing required elements, missing element(s) are: title"**
+The row's required cell is empty. Fill it in. Rows that update existing records need a title too.
 
-# View errors on the Importer
-> i.last_error
+**"failed_validation - Creator can't be blank"** (or another field)
+The row's work type requires that field, and the row leaves it empty. Which fields are required depends on the work type and, in repositories with flexible metadata, on the admin set; collections can have required fields too. Fill in the field, or choose a **Default Rights Statement** on the importer form if the missing field is the rights statement. Guided Import reports these before the import starts.
 
-# Get the parser
-> p = i.parser
+**"File not found: ... Check the file column in your CSV ..."**
+The file named in this row is not in the import. Check the name, or add the file to the ZIP, and run the row again.
 
-# Get the records to be imported
-# If this is empty, check the records method for the parser class
-# eg. BagItParser calls metadata_paths
-# metadata_paths uses metadata_file_name provided in the form
-#   to find all the metadata files in the bag
-# if that's wrong, records will end up as an empty array
-> p.records
+**"File set must have a filename"** or **"File set must be related to at least one work"**
+A file set row needs a file in its `file` column and its work in `parents`. See [File sets](CSV-Importer#file-sets-files-with-their-own-metadata).
 
-# Try running the import
-> if i.collections_created?
->   i.import_works
-> else
->   i.import_collections
->   i.import_works
-> end
+**"... is not a valid and/or active authority ID for the ... field"**
+A rights statement, license or other controlled value is not in the repository's list. See [Controlled Fields](Controlled-Fields).
 
-# See if there are entries
-> i.entries.count
+**"Values must be valid URIs"** for location (`based_near`)
+Use a URI, such as a GeoNames URI, instead of a place name. See [Controlled Fields](Controlled-Fields#location-based_near).
 
-# Check an entry
-> e = i.entries.first
-> e.last_error # if this is nil, the entry has run without error
+**"... must use a future date"**
+An embargo release date or lease expiration date is in the past. See [Visibility, Embargoes, and Leases](Visibility,-Embargoes,-and-Leases).
 
-# Re-build an entry
-> e.build # if this is successful it should return the work id
-> e.save
+After fixing rows, run them again: see [Fixing failed rows](Importers-User-Interface#fixing-failed-rows).
 
-# Check the metadata
-> e.build_metadata
-> e.parsed_metadata # parsed_metadata is sent to Hyrax as the attributes hash for work creation/update
+## Relationships are missing
 
-# Find the work for the entry
-> e.factory.build
+Parents and children are linked a few minutes after the records are created, once every row of the import has finished. Until then, records appear without their collections or parent works; wait and refresh.
 
-# Run the factory
-#  the build method will run this
-#  running directly like this will surface errors from Fedora/Hyrax for easier troubleshooting
-> e.factory.run
+If a relationship is never made, the **parent's** entry shows why, for example "Parent record ... not yet available" or "could not find child record". Check that the parent or child identifier in the CSV is correct and that that record imported successfully, then run the parent's entry again.
+
+# For administrators
+
+## Stopping an import or export
+
+Stop the background workers before clearing jobs. Sidekiq and Delayed Job hold the jobs they are running and queue them again if they fail. Once the workers are stopped, remove the jobs from the queues and from the retry set, then start the workers again.
+
+## Rows fail with a lock error
+
+`Hyrax::LockManager::UnableToAcquireLockError` means several rows tried to save to the same record at once, typically many file sets added to one work. In Bulkrax 10.0 the row fails and is not retried automatically. Run the failed entries again once the import finishes. To make this less likely, order the CSV so that rows for the same work are not next to each other.
+
+## Errors from ActiveFedora repositories
+
+These apply only to repositories still using ActiveFedora (Bulkrax 10 and earlier):
+
+* **`ActiveFedora::ObjectNotFoundError - Couldn't find Collection with 'id'=...`**: the collection named in the row does not exist. Create it or correct the identifier.
+* **`Ldp::Gone` or other LDP errors**: Bulkrax could not reach Fedora, or two processes saved the same object at once. Check the Fedora connection, then run the entries again.
+
+## Checking an importer from the Rails console
+
+```ruby
+importer = Bulkrax::Importer.find(IMPORTER_ID)
+
+importer.valid_import?   # false means the file failed the checks that run before any rows
+importer.last_error      # the importer's own error, if any
+
+parser = importer.parser
+parser.records           # the rows Bulkrax read; empty means the file or metadata path is wrong
+
+importer.import_objects  # run the import again in this console
+
+entry = importer.entries.first
+entry.last_error         # nil when the entry ran without error
+entry.build_metadata
+entry.parsed_metadata    # the attributes sent to the repository
+entry.build              # import this entry again; the error, if any, is saved on the entry
+entry.last_error
+entry.factory.find       # the record this entry created or updated
 ```

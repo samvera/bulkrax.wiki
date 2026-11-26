@@ -1,82 +1,76 @@
-Bulkrax can import valid [BagIt](https://tools.ietf.org/html/rfc8493) bags, either individually, or multiple bags in a single folder. The bag, or folder of bags may be supplied in a zip file.
+A [BagIt](https://www.rfc-editor.org/rfc/rfc8493) bag is a folder of files with checksums that prove nothing was lost or changed in transit. Bulkrax can import bags: each bag holds a metadata file and the data files for a work. This page explains how to lay out bags, what to put in the importer form, and how to make bags.
 
-## The Bag(s)
+BagIt imports use the [advanced importer form](Importers-User-Interface#advanced-import); Guided Import is for CSV only.
 
-Bulkrax assumes that each bag will contain one or more works, within a single metadata file and one or more data files.
+**On this page**
 
-### A Single Bag
+* [Laying out bags](#laying-out-bags)
+* [The metadata file](#the-metadata-file)
+* [Importer form](#importer-form)
+* [Re-importing a BagIt export](#re-importing-a-bagit-export)
+* [Making bags](#making-bags)
 
-This single bag containing two images and one metadata file would be imported as a single Work with two files attached. The metadata file (my_metadata.csv) can be at the top level as it is here, or it can be in the data folder.
+# Laying out bags
 
-```
-my_bag
-  data
-    my_image.tif
-    my_other_image.jpg
-  my_metadata.csv
-  (bagit files)
-```
+Put **one work in each bag**. Bulkrax attaches every data file in a bag to every work row in that bag's metadata, so a bag with two works gives both works all of the files.
 
-### Multiple Bags
-
-This folder would import each bag as a separate work - 3 works in total.
+A single bag:
 
 ```
-folder
-  my_bag
-    data
-      my_image.tif
-    more_metadata.csv
-    (bagit files)
-  my_second_bag
-    (structured as per my_bag)
-  my_third_bag
-    (ditto)
+my_bag/
+  bagit.txt
+  manifest-sha256.txt
+  metadata.csv
+  data/
+    page_1.tif
+    page_2.tif
 ```
 
-### Multiple Works (WIP)
-
-This bag would be unpacked to create three works, one per metadata file.
+Several bags, each one work, in one folder:
 
 ```
-my_bag
-  data
-    work1
-      my_image1.tif
-      my_metadata.csv
-    work2
-      my_image2.tif
-      my_metadata.csv
-    work3
-      my_image3.tif
-      my_metadata.csv
-   (bagit files)
+my_bags/
+  thesis_1/
+    bagit.txt
+    manifest-sha256.txt
+    metadata.csv
+    data/
+      thesis.pdf
+  thesis_2/
+    (laid out the same way)
 ```
 
-## Metadata
+Bulkrax checks each bag. A folder that is not a valid bag (missing `bagit.txt`, or checksums that do not match) is skipped. If no valid bags are found, the import fails with "No valid bags found".
 
-* If a CSV is supplied, File Sets and Collections can also be imported on the same csv.
-  e.g. importing a work, file set and collection together
+# The metadata file
 
-  | model | title | parents | source_identifier |
-  | --- | --- | --- | --- |
-  | Work | My work | my_collection | my_work |
-  | Collection | My collection |  | my_collection |
-  | FileSet | My file set | my_work | my_file |
+* Every bag must use the **same metadata file name**, such as `metadata.csv`. You enter that name in the importer form.
+* Put the metadata file at the top of the bag, beside `bagit.txt`. A metadata file inside `data/` is also attached to the work as one of its files.
+* The metadata can be **CSV** or **RDF (N-Triples)**.
+* A CSV is laid out as for the [CSV Importer](CSV-Importer): `source_identifier`, `title`, and the other fields. It can also hold a collection row, and the work can name the collection in `parents`.
+* Do not list files in the CSV's `file` column; the bag's `data/` files are attached automatically.
 
-* If there are multiple bags, or multiple works, each metadata file MUST have the same filename and MUST be co-located with the data files (as per the example above).
-* Metadata can be supplied as RDF or CSV.
+# Importer form
 
-## Creating Bags for Import
+Choose **Bagit** as the parser. The form then asks for:
 
-There are various tools for creating BagIt bags. For example, using the ruby '[bagit](https://github.com/tipr/bagit)' library in an irb console:
+* **Metadata file name**: the name of the metadata file in each bag, such as `metadata.csv`.
+* **Metadata Format**: **CSV** or **RDF (N-Triples)**.
+* **Visibility**, **Rights Statement** and **Override Rights Statement**: defaults for the imported works. See [Visibility, Embargoes, and Leases](Visibility,-Embargoes,-and-Leases) and [Controlled Fields](Controlled-Fields).
+* **Bag or Bags to Import**:
+  * **Upload a File**: a ZIP containing one bag, or a folder of bags.
+  * **Specify a Path on the Server**: a bag, a folder of bags, or a ZIP of either.
+
+# Re-importing a BagIt export
+
+A [BagIt export](Bagit-Exporter) can be imported again. Use **Metadata file name** `metadata.csv` and **Metadata Format** CSV, and upload the export's ZIP.
+
+# Making bags
+
+Many tools create bags, such as the Library of Congress [bagit-python](https://github.com/LibraryOfCongress/bagit-python) command line tool:
 
 ```
-gem install bagit
-irb
-> require 'bagit'
-> # make a new bag from existing files
-> bag = BagIt::Bag.new path_to_files
-  # e.g.: bag = BagIt::Bag.new '/Users/computer_name/Work/my_bag'
-> bag.manifest!(algo: 'sha256') # ref: https://www.geeksforgeeks.org/difference-between-sha1-and-sha256/
+bagit.py --sha256 my_bag
 ```
+
+This turns the folder `my_bag` into a bag, moving its contents into `data/`. Then copy the metadata file into the top of the bag, beside `bagit.txt`.

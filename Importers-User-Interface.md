@@ -1,250 +1,262 @@
-# Index page
+An importer loads records from a file into the repository. This page covers creating an importer, running it, checking the results, and fixing rows that failed. To learn how to lay out the CSV itself, see [CSV Importer](CSV-Importer).
 
-This page details information about existing importers. Per row there are 4 clickable options:
-* **Name**: takes you to the importer show page
-* **Info** (ℹ️): takes you to the importer show page
-* **Edit** (✏️): takes you to the importer edit page
-* **Delete** (✖️): deletes the importer
+**On this page**
 
-# Bulkrax Guided Importer (CSV imports only)
+* [The importers list](#the-importers-list)
+* [Guided Import (CSV only)](#guided-import-csv-only)
+  * [Step 1: Upload & Validate](#step-1-upload--validate)
+  * [Step 2: Configure Settings](#step-2-configure-settings)
+  * [Step 3: Review & Start](#step-3-review--start)
+* [Advanced Import](#advanced-import)
+* [Checking an import](#checking-an-import)
+  * [Statuses](#statuses)
+* [Fixing failed rows](#fixing-failed-rows)
+* [Updating an importer](#updating-an-importer)
+* [Deleting an importer](#deleting-an-importer)
+* [Troubleshooting](#troubleshooting)
+* [Reporting problems](#reporting-problems)
+* [Quick reference: validation problems](#quick-reference-validation-problems)
+* [For administrators](#for-administrators)
 
-The Guided Import is a step-by-step wizard for setting up a CSV import in Bulkrax. It validates your spreadsheet before anything is written to the repository, surfaces problems with row-by-row detail, and lets you download a CSV of every issue it found so you can hand it back to whoever prepared the data.
+# The importers list
 
-The Guided Import is available in **Bulkrax 9.4 and later**.
+**Importers** in the dashboard menu lists every importer you can see. Administrators see all importers; other users see the importers they created.
 
----
+* **Guided Import** opens the step-by-step importer for CSV files. The button appears only when your administrator has turned Guided Import on (see [For administrators](#for-administrators)).
+* **Advanced Import** opens the full importer form, which supports every parser (CSV, BagIt, XML, OAI).
 
-## When to use it
+Each row shows the importer's status and counts. The row's name and the info icon open the importer's page; the pencil icon edits it; the trash icon deletes it.
 
-Use the Guided Import when:
+# Guided Import (CSV only)
 
-- You want to validate a CSV before committing to an import.
-- You have a spreadsheet of works (and optionally a ZIP of files to attach) and want a guided setup rather than the classic importer form.
-- You need to share specific row-level problems with a colleague who's preparing the data.
+Guided Import walks you through a CSV import in three steps. It checks your spreadsheet before anything is written to the repository, lists problems row by row, and lets you download those problems as a CSV to send back to whoever prepared the data.
 
-If you're scripting imports, automating from another system, or using a non-CSV parser (OAI, Bagit, XML), use the classic Importer flow instead.
+_Available in Bulkrax 9.4 and later._
 
----
+Use the [advanced form](#advanced-import) instead for BagIt, XML or OAI imports, for imports that run on a schedule, or when you need options Guided Import does not offer.
 
-## Before you start: download a CSV template
+## Before you start: download a template
 
-If you're preparing a new spreadsheet from scratch, click **Download CSV Template** on the Guided Import page. The template is generated from the same model and field configuration your repository uses, so the column headers will line up with what the validator expects.
+On the Guided Import page, click **Download a CSV template for your tenant**. The template has a column for each field your repository accepts and an explanation of each column. Fill in one row per work, collection or file set, delete the columns you do not need, and save the file as CSV.
 
-Open the template in your spreadsheet tool, remove the unneeded rows and columns, fill in one row per work or collection, and save it as CSV. You can then upload it in Step 1.
+## Step 1: Upload & Validate
 
----
+1. Choose the **admin set** the new records should go into. The list shows admin sets you can deposit into. Validation uses your choice to decide which fields are required and which use controlled values.
+2. Add your data in one of these ways:
+   * **A CSV and a ZIP**, uploaded together. The CSV holds the metadata; the ZIP holds the files the CSV names.
+   * **A single ZIP** that holds the CSV and the files.
+   * **A CSV alone**, when the import attaches no files.
+   * **A path on the server**: enter the full path to a CSV or ZIP file that is already on the server. It must be a file, not a folder. Ask your administrator for the path.
 
-## Step 1 — Upload & Validate
+   You can upload at most two files: one CSV and one ZIP. The largest file you can upload is set by your repository (500 MB unless changed).
+3. Click **Validate**. Validation stops after two minutes; very large files may need the advanced form.
 
-1. From the Importers area, click **Start New Import** to open the Guided Import.
-2. Choose the **admin set** the new records should land in. Validation uses this selection to know which required fields and controlled vocabularies apply.
-3. Provide your data. You have four options:
-   - **A CSV and a ZIP as separate uploads** — upload both in one step. The CSV describes the metadata; the ZIP holds the binary files referenced in the CSV's `file` column.
-   - **A single ZIP** that contains the CSV and the binaries together.
-   - **A CSV alone** when your import has no attached files (metadata-only).
-   - **A network path** to data already staged on the server (for example, a shared mount or a directory placed there by an administrator). Enter the path instead of uploading a file. Use this option when your data is too large to upload through the browser, or when it's already in place from another workflow.
-4. Click **Validate**.
+You can tick **Skip validation** to go straight to Step 2, but you lose the record counts and the problem list.
 
 ### What gets checked
 
-The validator runs two layers of checks before anything is written to the repository:
+**The file as a whole:**
 
-**File-level** — applies to the whole CSV/ZIP:
+* Required columns are present, such as `source_identifier` and `title`.
+* Every column header is a field the repository knows; an unknown header comes with a "did you mean" suggestion.
+* The CSV has a header row and at least one data row.
+* A ZIP holds exactly one CSV at its top level when the CSV comes from the ZIP.
+* Every file the CSV names is in the ZIP.
 
-- Required columns are present (e.g. `title`, `source_identifier`).
-- Column headers are recognized; unrecognized headers get a "did you mean…?" suggestion.
-- The CSV isn't empty or malformed.
-- Files referenced in the `file:` column appear in the uploaded ZIP.
+**Each row:**
 
-**Row-level** — applies to each row individually:
+* The row has a `source_identifier`, and no other row has the same one.
+* Each parent and child it names exists, in this CSV or already in the repository.
+* No row is its own ancestor through a chain of parents.
+* Every field required for the row's work type has a value.
+* Controlled fields, such as `rights_statement` and `license`, hold values from their list. See [Controlled Fields](Controlled-Fields).
 
-- Every row has a `source_identifier`.
-- No two rows share a `source_identifier`.
-- Parent and child references point to records that exist (either in this CSV or already in the repository).
-- No circular parent → child relationships.
-- Every required field for the row's model has a value.
-- Controlled-vocabulary fields (e.g. `rights_statement`, `license`) contain valid values.
+### Errors and warnings
 
-### Errors vs. warnings
+* **Errors** are problems the import cannot work around: a missing required value, a repeated `source_identifier`, a parent or child that does not exist, a circular relationship, or a file missing from the ZIP.
+* **Warnings** are things to confirm: a row will update a record that already exists, a row has no work type so the default will be used, a column header is not recognized, or a column has data but no header.
 
-- **Errors** are problems the importer can't safely guess around — missing required values, duplicate identifiers, broken references, circular relationships.
-- **Warnings** are heads-ups — an existing record will be updated, the default work type will be used, files appear to be missing from the ZIP, an unrecognized column name was found.
+To continue past errors or warnings, tick the acknowledgment box. This tells the importer you have read the list and want to go ahead. Rows with problems are still checked during the import itself, so a row with a real error fails then.
 
-### Overriding errors and warnings
+Reasons to go ahead anyway:
 
-Both errors and warnings can be overridden using the acknowledgment checkbox in the validation panel. Ticking it tells the importer "I've read this; proceed anyway" and unlocks the **Next** button.
+* **You are updating records on purpose.** The "existing record" warning means a row matches a record already in the repository, and the import will update it.
+* **The check cannot see everything.** For example, a value is correct but your local list of allowed values has not been updated yet.
+* **You are importing part of a batch.** A few rows have known problems you will fix later.
 
-You might want to override when:
+If in doubt, download the problem list first and review it with whoever prepared the data.
 
-- **The validator's view is incomplete.** For example, a parent reference fails because the parent record was loaded under a different identifier the validator doesn't know about, or a controlled-vocabulary value is correct but your local authority hasn't been updated to include it yet.
-- **You're intentionally updating existing records.** The `existing_source_identifier` warning fires when a row's identifier already exists in the repository — usually that's exactly what you want, and the override lets you proceed.
-- **You're loading a partial batch on purpose.** A few rows have known issues that will be cleaned up in a later pass, but you want the good rows to import now.
+### Download the problem list
 
-When in doubt, **download the validation errors CSV first** (see below), review it with whoever prepared the data, and only override when you understand what each flagged row will do at import time. Overriding does not change what the importer enforces at run time — strict checks like file paths still apply.
+When validation finds problems, click **Download errors CSV**. The file has every row of your CSV, with each row's errors and warnings next to it. Send it to whoever prepared the data; they can fix the rows and send back a corrected CSV. The download is available for one hour after validation.
 
-### About ZIP file structure
+### How files in a ZIP are found
 
-The ZIP can be laid out however you like — files at the root, in subfolders, or nested — and the importer will find them. You can zip the enclosing folder or zip just its contents; a single wrapping directory is stripped automatically.
+Put the files at the top level of the ZIP, beside the CSV, or directly inside a `files` folder, and give only the file name in the CSV (`photo.jpg`, not `images/photo.jpg`). The whole set may sit inside one folder. Validation matches files by **file name only**, so it will not catch a file the import cannot find because it is in another folder. See [CSV Importer: Files in a ZIP](CSV-Importer#files-in-a-zip).
 
-The paths in your CSV's `file:` column should match where the file sits relative to the CSV. The validator matches by filename and warns if any referenced filename is missing from the ZIP, so you'll catch problems before the import starts, but it doesn't validate the entire path is correct.
+## Step 2: Configure Settings
 
-### Downloading the validation report
+* **Importer name**: filled in as "CSV Import - " and today's date; change it to something you will recognize later.
+* **Visibility**: the access for rows that do not set their own visibility. Defaults to Public.
+* **Optional Settings**:
+  * **Default Rights Statement**: used for rows with no rights statement. If the work type requires a rights statement and your CSV has no `rights_statement` column, you must choose one.
+  * **Override Rights Statement**: use the default rights statement for every row, even rows that have their own.
+  * **Test Limited Records**: import only the first N rows, to try a small batch first.
 
-If validation finds any issues, click **Download validation errors** to get a CSV containing:
+## Step 3: Review & Start
 
-- The row number of each issue
-- The error or warning message
-- The category of the issue
-- All of the original row's columns alongside the errors
+Step 3 summarizes the import: how many works, collections and file sets will be created or updated, the admin set and settings you chose, and the problems found. Click **Start Import**. The import runs in the background; you can follow it from the importers list.
 
-Hand this file to whoever prepared the data; they can fix the rows and send back a corrected CSV.
+# Advanced Import
 
----
+The advanced form supports every parser and every importer option.
 
-## Step 2 — Configure
+## Fields
 
-Once validation passes — or its errors and warnings have been acknowledged — Step 2 collects the remaining settings:
+* **Name** (required): a name for the importer. It does not affect the imported records.
+* **Administrative Set** (required in Hyrax and Hyku): the admin set new records go into.
+* **Frequency**: how often the importer runs. Use **Once (on save)** for a CSV. Other values are for OAI harvests that repeat.
+* **Limit**: import only this many records, to test a small batch. Leave blank or 0 to import everything.
+* **Parser** (required): the kind of data: CSV, BagIt, XML or OAI. Your administrator chooses which parsers appear. Choosing a parser adds that parser's fields to the form, such as visibility (**Default Visibility** for CSV), rights statement, and where the data comes from.
 
-- **Importer name** — what this import will be called in the importers list.
-- **Visibility** — public, authenticated, or private.
-- **Rights statement** — the default rights statement for any row that doesn't supply its own.
+The advanced form does not check your data before the import starts. A row missing a field its work type requires fails during the import, with an error such as "failed_validation - Creator can't be blank". Guided Import finds these problems before anything is imported.
 
-These are the only things you have to fill in by hand. Everything else comes from the CSV.
+For CSV imports, **Generate CSV Import Template** downloads the same template Guided Import offers.
 
----
+## Saving
 
-## Step 3 — Review & Start
+* **Create and Import**: save the importer and start the import.
+* **Create**: save the importer without running it. Its status is Pending until you run it.
+* **Create and Validate**: save the importer and run a trial that checks the data without creating records. This button appears only when your administrator has turned it on. When the trial finishes, the importer's page shows **Continue** to run the real import or **Discard** to delete the importer.
 
-Step 3 shows a summary of what's about to happen:
+# Checking an import
 
-- How many works, collections, and file sets will be created or updated.
-- A confirmation of the admin set chosen in Step 1 and the settings from Step 2.
-- A summary of warnings and errors from the validation step.
+Open an importer from the list to see its page: its settings, its **Parser fields** and **Field mapping** (click to expand), and its counts of works, collections and file sets. Below that, a table lists every entry, with its type.
 
-Click **Start Import** to enqueue the import as a background job. You'll be redirected to the importers list, where you can watch the import progress.
+An **entry** is one row of your data. Each entry has:
 
----
+* **Identifier**: the row's `source_identifier`. Click it to see the entry's raw metadata (as it was in your file), its parsed metadata (as it was sent to the repository), any error, and a link to the record.
+* **Entry ID**: a number Bulkrax gives the entry. It is unique to this importer.
+* **Status** and any **Errors**.
 
-## File reference
+The importer's page also has **Download Original File** (or **Download Original Files**) to get back the data you uploaded.
 
-### Required columns
+## Statuses
 
-- `source_identifier` — a unique identifier for each row. If a row's `source_identifier` matches a record already in the repository, the importer updates that record instead of creating a new one.
-- `model` — the work type for the row (e.g. `GenericWorkResource`, `ImageResource`, `CollectionResource`). Rows with no `model` use the configured default work type.
-- `title` — and any other fields the work type requires.
+| Status | Meaning |
+|---|---|
+| Pending | Waiting to run, or still running. |
+| Complete | Finished without errors. |
+| Complete (with failures) | Finished, but some entries failed. |
+| Failed | The importer, or this entry, could not be completed. Open it to read the error. |
+| Skipped | The entry came from an earlier run and was not part of this run, for example because its row is not in the new file. |
+| Deleted | The entry's record was deleted by a `delete` row. |
 
-### Relationships
+After a **Create and Validate** trial, the importer's page shows **Continue** and **Discard** instead of a final status.
 
-- `parents` — one or more `source_identifier` values for parent records. Multiple parents can be separated by the configured delimiter (default `|`).
-- `children` — one or more `source_identifier` values for child records, same delimiter rule.
+# Fixing failed rows
 
-Parents and children may reference records elsewhere in the same CSV *or* records that already exist in the repository.
+When some entries fail, there are several ways to fix and rerun them.
 
-### Files
+## Correct only the failed rows
 
-- `file` — one or more filenames referenced from the uploaded ZIP. Multiple files can be separated by the configured delimiter (default `|`).
+1. On the importer's page, click **Export Errored Entries**. This downloads a CSV of the rows that failed.
+2. Fix those rows.
+3. Click **Upload Corrected Entries** (CSV importers only), add the corrected CSV, and click **Import Corrected Works**. Upload only the CSV; the files from the original import are still used. Only the rows in that file are imported again; the importer's other entries show as Skipped for that run.
 
----
+Both buttons appear only when the importer has failed entries.
 
-## Troubleshooting
+## Rerun entries from the edit form
 
-**"Files missing from ZIP" warning, but the file is in there.**
-The validator matches by filename, not by path. If two files in your ZIP have the same name, the importer can find one but not necessarily the right one. Give each file a unique name.
+Edit the importer and, under **Add CSV or ZIP File to Import**, choose **Existing Entries**. Tick the statuses to rerun, such as Failed, then choose an update option (below). Use this when the data was right and the failure came from something you have since fixed, such as a missing collection.
 
-**The import enqueues but then fails partway through.**
-Validation in Step 1 is a heads-up, not a guarantee — the importer enforces stricter path checking at run time. If a file is in the ZIP but at a different path than your CSV specifies, the validator passes but the import will fail. Match your `file:` paths to where the files actually sit relative to the CSV.
+## Rerun one entry
 
-**Validation says my header is unrecognized but it's a real field.**
-The validator compares headers against fields known to the configured models and their aliases. If you're using a non-default alias, confirm it's listed in your Bulkrax field mappings.
+In the entries table, the circular arrow on a row offers:
 
-**A row was flagged as a duplicate but it's the only row with that identifier.**
-A row can also be flagged with the `existing_source_identifier` *warning* if the identifier already exists in the repository. That's a notice, not a duplicate — the import will update the existing record.
+* **Build**: import this entry again.
+* **Remove and then Build**: delete the entry's record, then import it again.
 
-**Network path import fails to find the data.**
-The path must be readable by the user the Bulkrax background workers run as on the server. If the application can't list the directory, the import will fail at start. Confirm permissions with whoever administers the host.
+The trash icon deletes the entry **and the record it created**. You are asked to confirm.
 
----
+# Updating an importer
 
-## Reporting bugs
+Click the pencil icon to edit an importer. The form shows its current settings, which you can change. For a CSV importer you can upload a new file, give a new path on the server, or rerun existing entries.
 
-If you hit unexpected behavior, please open an issue on the Bulkrax GitHub repository using the link on the first page of the guided importer, and fill in as much of the template information as possible, such as:
+Click **Update Importer** to choose what happens. For an importer that has never run, the choices are **Update Importer** (save the form only) and **Update and Import**. For an importer that has run:
 
-- Bulkrax version and host application (Hyku, Hyrax) version.
-- A redacted sample CSV that reproduces the problem, if possible.
-- The validation report CSV (from **Download validation errors**) when the issue is validation-related.
-- Steps to reproduce, expected behavior, and what actually happened.
+* **Update Importer**: save the form only. Records are not changed.
+* **Update Metadata**: save the form and update the metadata of every record. Files are not changed.
+* **Update Metadata and Files**: save the form and update the metadata and files of every record.
+* **Update and Replace Files**: save the form, update the metadata, remove every file attached to this importer's works, and attach the files again from scratch.
+* **Remove and Rerun**: delete every record this importer created, then import them all again. You are asked to confirm.
 
----
+OAI importers offer **Update and Harvest Updated Items** and **Update and Re-Harvest All Items** instead.
 
-## Quick reference: errors and warnings
+To update or delete individual records through a new CSV, see [Interacting with Metadata](Interacting-with-Metadata).
 
-### File-level
+# Deleting an importer
 
-| Issue | Severity | Meaning |
+Click the trash icon on the importer's row and confirm. This deletes the importer and its entries. **The records it imported stay in the repository.** To delete records, use a `delete` column (see [Interacting with Metadata](Interacting-with-Metadata#deleting-records)) or delete the entries one by one before deleting the importer.
+
+# Troubleshooting
+
+**Validation passes, but the import fails to find a file.**
+Validation matches files by name only; the import looks for each file beside the CSV or in the `files` folder. Move any files out of other folders, and check capitalization: `Photo.JPG` and `photo.jpg` are different files.
+
+**Two files in the ZIP have the same name in different folders.**
+Validation cannot tell them apart. Give every file a unique name.
+
+**A column I know is a real field is reported as unrecognized.**
+Validation compares headers to the fields your repository's work types define and the alternate names in your field mappings. Check the spelling against the template, or ask your administrator whether the column has another name.
+
+**A row is flagged as matching an existing record, but it is the only row with that identifier.**
+That warning means the identifier already exists in the repository, not in your CSV. The import will update that record.
+
+**The import cannot find data at a path on the server.**
+The path must point to a CSV or ZIP file that the server's background workers can read. Ask your administrator to check the path and its permissions.
+
+# Reporting problems
+
+Guided Import's first page links to the Bulkrax issue tracker. Include:
+
+* Your Bulkrax version and your Hyku or Hyrax version.
+* A small sample CSV that shows the problem, with private data removed.
+* The problem list (**Download errors CSV**) if the problem is with validation.
+* What you did, what you expected, and what happened.
+
+# Quick reference: validation problems
+
+## Whole file
+
+| Problem | Severity | Meaning |
 |---|---|---|
-| Missing required header | Error | A required column for the selected model is absent. |
+| Missing required column | Error | A column required for the work type is missing. When the only missing column is `rights_statement`, this is a warning and you choose a default rights statement in Step 2. |
 | Missing `source_identifier` column | Error | The CSV has no `source_identifier` column. |
-| Empty CSV | Error | The CSV has no data rows. |
-| Unreadable CSV | Error | The CSV is malformed and can't be parsed. |
-| Unrecognized header | Warning | A column header isn't a known field; a "did you mean…?" suggestion is included. |
-| Empty column | Warning | A column has no header but contains data. |
-| Missing model column | Warning | No `model` column, or every row's `model` is blank; default work type will apply. |
-| Missing files | Warning | A file referenced in the CSV is not found in the ZIP. |
-| No ZIP | Warning | The CSV references files but no ZIP was uploaded. |
+| Empty CSV | Error | The CSV has no header row or no data rows. |
+| No CSV, or more than one, in the ZIP | Error | A ZIP uploaded on its own must hold exactly one CSV at its top level. |
+| Files missing from the ZIP | Error | A file the CSV names is not in the ZIP. |
+| Unrecognized column | Warning | A header is not a known field; a suggestion is included. |
+| Column with no header | Warning | A column has data but no header. |
+| No work type column | Warning | There is no `model` column, or it is blank in every row; the default work type is used. |
+| No ZIP | Warning | The CSV names files but no ZIP was uploaded. |
 
-### Row-level
+## Each row
 
-| Issue | Severity | Meaning |
+| Problem | Severity | Meaning |
 |---|---|---|
-| Missing source identifier | Error | A row's `source_identifier` is blank. |
-| Duplicate source identifier | Error | Two rows share the same `source_identifier`. |
-| Invalid parent reference | Error | A parent reference doesn't match any record in the CSV or repository. |
-| Invalid child reference | Error | A child reference doesn't match any record in the CSV or repository. |
-| Circular reference | Error | A row participates in a parent → child cycle. |
-| Missing required value | Error | A required field for the row's model is blank. |
-| Invalid controlled value | Error | A controlled-vocabulary field contains a value not in the authority. |
-| Existing source identifier | Warning | The `source_identifier` already exists; the import will update it. |
-| Default work type used | Warning | The row has no `model`; the default work type will apply. |
+| Missing source identifier | Error | The row's `source_identifier` is blank. |
+| Duplicate source identifier | Error | Another row has the same `source_identifier`. |
+| Unknown parent | Error | A parent does not match any row in the CSV or record in the repository. |
+| Unknown child | Error | A child does not match any row in the CSV or record in the repository. |
+| Circular relationship | Error | The row is its own ancestor through its parents. |
+| Missing required value | Error | A field required for the row's work type is blank. |
+| Value not allowed | Error | A controlled field holds a value that is not in its list. |
+| Existing record | Warning | The row's `source_identifier` matches a record in the repository, which will be updated. |
+| Default work type | Warning | The row has no `model`, so the default work type is used. |
 
-# Creating a new Importer - Advanced (Legacy) Importer
+# For administrators
 
-## Base options
-
-* **Name** (required): A free-text name for the Import.
-* **Administrative Set** (required): A Hyrax Admin Set chosen from the provided drop-down.
-* **Frequency**: Most commonly used for OAI-PMH, this field is used to specify when the import will be run. The default is 'Once (on save).
-* **Limit**: If a number is provided, only that number of items are imported. This can be used to perform a small test import prior to a full import. If the value is 0 or blank, all items are imported.
-* **Parser** (required): The Import Parser, eg. CSV, Bagit, XML or OAI-PMH, to use for the import, chosen from the provided drop-down. The list of parsers that appear in the drop-down is configurable, please see the [Configuration Guide](https://github.com/samvera/bulkrax/wiki/Configuring-Bulkrax) for further information. 
-
-## Parser-specific options
-
-Each parser has a set of fields that are drawn on the form on choosing the parser. The help text on the form should provide guidance on the use of those fields. If it doesn't, please create an [issue](https://github.com/samvera/bulkrax/issues) or submit a Pull Request with improved help text.
-
-## Saving the Importer
-
-Three options are presented:
-* **Create and Validate**: create the importer and run a 'validate_only' import - this option simulates an import but does not create any Works or Collections in Hyrax. It allows you to check for errors, to check metadata mappings and any other configured options prior to continuing to a full import run.
-* **Create and Import**: create the importer and run the import.
-* **Create**: create the importer but do not run the import at this time.
-
-# Updating an existing Importer
-
-Choose 'edit' to update an existing Importer. Fields in the importer form will be presented with the previous data and can be updated.
-
-## Add CSV File to Import
-Choose between the following options:
-- Use the import path to upload the same version of the csv that was used when this importer was created or last updated
-- Upload a csv from your computer
-
-## Add Files to Import
-Choose cloud files to upload. The filenames must be unique, and the filenames must be referenced in a column called 'file' in the accompanying CSV file.
-
-## Saving the Updated Importer
-
-Four options are presented in a modal, once you click the "Update Importer" button:
-* **Update Importer**: Only update the values in the importer form. Do not update metadata or files for any works or collections.
-* **Update Metadata**: Update the values in the importer form and update the metadata for all works. Do not update any files.
-* **Update Metadata and Files**: Update the values in the importer form and update the metadata and files for all works. Creates new versions of the files and retains the old versions.
-* **Update and Replace Files**: Update the values in the importer form and update the metadata. Completely removes all files attached to works for this importer and recreates the files from scratch.
- 
-Please note, options for OAI-PMH are slightly different.
+* Guided Import appears when the environment variable `BULKRAX_GUIDED_IMPORTER` is `true`. Without it, users see only Advanced Import.
+* **Create and Validate** appears on the advanced form when the environment variable `SHOW_CREATE_AND_VALIDATE` is `true`.
+* Which parsers appear in the Parser list is set in the Bulkrax configuration. See [Configuring Bulkrax](Configuring-Bulkrax).

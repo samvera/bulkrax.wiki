@@ -1,48 +1,63 @@
-# Exporting
-The Bulkrax exporter will use the same [field mappings](https://github.com/samvera/bulkrax/wiki/Configuring-Bulkrax#field-mappings) that were established in the import.
-- If the exporter is configured to export only metadata _or_ works that have no attached files, a CSV alone will be generated
-- If the exporter is configured to export metadata and files, a zip file will be generated. Inside this zip file will be a csv with the metadata and a "files" folder. Inside the "files" folder are uniquely named files that correlate to the `file_#` values in the csv. 
+A CSV export holds the metadata of the exported records, one row per record, laid out so it can be imported again. This page explains what is in the export, how files and relationships appear, and how to use an export for a round trip. To create an export, see [Exporters User Interface](Exporters-User-Interface).
 
-The exported CSV should look similar to the imported one (if this data was imported) with a few exceptions:
-- If we previously imported a CSV that had headers with multiple values that were (;) or (|) separated, they will now be numerated headers
-- If the works were imported with remote files (`file_url_#` or `remote_files`), those will now be listed under `file_#`
+**On this page**
 
-## Include Generated Metadata ## 
-See how to configure generated metadata [here](https://github.com/samvera/bulkrax/wiki/Configuring-Bulkrax#generated-metadata).
+* [What the ZIP contains](#what-the-zip-contains)
+* [The CSV](#the-csv)
+  * [Fields with several values](#fields-with-several-values)
+  * [Relationships](#relationships)
+  * [Files](#files)
+  * [Generated metadata and thumbnails](#generated-metadata-and-thumbnails)
+* [Round tripping](#round-tripping)
 
-Although configurable, the idea of this option is to export fields that are not set by a user, but is instead generated and set by the system.
-Export these configured fields by selecting the checkbox, include generated metadata?, in the exporter form. 
+# What the ZIP contains
 
-Currently this setting is not capable of [round tripping](https://github.com/samvera/bulkrax/wiki/CSV-Exporter#round-tripping). This setting work for CSV exports only.
+Every export is a ZIP file, whether or not it includes files. It contains:
 
- 
-## Include Thumbnails
+* A CSV of the metadata.
+* A `files` folder with the records' files, for a **Metadata and Files** export.
 
-If include_thumbnails? is checked on the exporter form, a user will see a thumbnail_file column in the exported CSV that references a file found in the files directory, of the exported zip.
+A large export is split into several ZIPs of up to 1,000 records each, each with its own CSV and files.
 
-Currently this setting is not capable of [round tripping](https://github.com/samvera/bulkrax/wiki/CSV-Exporter#round-tripping).
+# The CSV
 
-# Round Tripping
-(Export then Import)
+* The first columns are `id`, `source_identifier` and `model`. The `model` column holds the repository's own name for each type, which may differ from the name you imported with (for example `GenericWorkResource` instead of `GenericWork`, and `Hyrax::FileSet` for file sets).
+* There is one row for each work, collection and file set in the export: works first, then collections, then file sets.
+* Columns are named as in your repository's field mappings, so they match the column names used for import.
 
-The concept of round tripping is that we can export a CSV, then import the same CSV (or zip) without the files being duplicated, If data was changed on the re-imported CSV, like the title, that will be updated though.
+## Fields with several values
 
-To verify this we can export a CSV, then import that exported CSV and see that we have the same amount of works as before.
+A field with several values is written to numbered columns, such as `creator_1` and `creator_2`. If your administrator has set the field to join its values, they appear in one cell separated by ` | ` instead.
 
-See [Exporters User Interface](https://github.com/samvera/bulkrax/wiki/Exporters-User-Interface) for details on creating a new export.
+## Relationships
 
-Examples of updating via round trip:
-- the title of a work can be updated by changing the value on an exported work and then importing
-- an exported work can be added to a collection by adding the Hyrax identifier for the collection (from the URL path) to the parents column on the work and then importing
-- likewise, an exported work can be removed from a collection by removing the value from the parents column on that work (leaving it blank) and then importing
+Each row lists its parents and children in numbered `parents_1`, `children_1` columns, using repository ids. Collections and works point to each other this way, and works point to their file sets.
 
-See [Interacting with Metadata](https://github.com/samvera/bulkrax/wiki/Interacting-with-Metadata) for more explanation and examples of updating via round trip.
+## Files
 
-If descriptive metadata on works is the only information being updated (no files are being updated and no collection information is being updated), remove all Collection rows and Fileset rows from the updated export before importing the CSV.
+Files are listed on the **file set rows**, in `file_1` columns. Work rows do not list files. In a **Metadata and Files** export, each file is in the `files` folder under a name that starts with the file set's id, so files with the same name do not collide. The extension comes from the file's detected type and can differ from the original (a `.txt` file may be exported as `.text`); the `file_1` column always matches the exported name.
 
-See [Importers User Interface](https://github.com/samvera/bulkrax/wiki/Importers-User-Interface) for details on creating a new import. The CSV file for the import can be this updated export CSV file.
+A file set's row has no `source_identifier` unless it was imported as a file set row with one.
 
-# Downloadable files
-A download of the zip file that was created on export is accessible from the index and exporter show pages.
+A file that was imported from a URL (`remote_files`) is exported like any other file; the original URL is not kept.
 
-- A CSV containing the applicable models, and their metadata, and files, if applicable, according to the exporter options.
+## Generated metadata and thumbnails
+
+**Include Generated Metadata?** adds fields the system sets, such as creation and modification dates. **Include Thumbnails?** adds `thumbnail_file` columns on work rows and puts the thumbnails in the `files` folder. Neither kind of column can be imported again, so remove them before using the CSV for a round trip.
+
+# Round tripping
+
+A round trip changes many records at once: export them, edit the CSV, and import it again. Because the export includes each record's `id` and `source_identifier`, each row updates the record it came from instead of creating a new one.
+
+1. Export the records as CSV. Choose **Metadata and Files** if any rows will need their files.
+2. Edit the CSV. Do not change `id` or `source_identifier`.
+3. Remove what you are not changing, and any generated metadata or thumbnail columns:
+   * To change only work metadata, delete the collection rows and file set rows.
+   * If you exported **Metadata Only**, delete the file set rows or empty their `file` columns, because their files are not in the ZIP.
+4. Import the edited CSV, or the ZIP with the edited CSV in it. See [Importers User Interface](Importers-User-Interface).
+
+What a row changes, and how to clear fields and delete records, is explained in [Interacting with Metadata](Interacting-with-Metadata). A few rules to remember:
+
+* An empty cell clears that field; a removed column leaves the field as it is.
+* An import adds a record to the parents in its row, but never removes it from a collection. Remove memberships in the repository.
+* To add a work to an existing collection, put the collection's id in the work's `parents` column.

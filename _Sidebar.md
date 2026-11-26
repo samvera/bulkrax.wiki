@@ -1,6 +1,7 @@
 **[Bulkrax wiki home](Home)**
 
 **Using Bulkrax**
+* [Getting Started](Getting-Started)
 * [Importers User Interface](Importers-User-Interface)
 * [CSV Importer](CSV-Importer)
 * [Interacting with Metadata](Interacting-with-Metadata)
@@ -8,6 +9,7 @@
 * [Controlled Fields](Controlled-Fields)
 * [BagIt Importer](BagIt-Importer)
 * [XML Importer](XML-Importer)
+* [OAI Importer](OAI-Importer)
 * [Exporters User Interface](Exporters-User-Interface)
 * [CSV Exporter](CSV-Exporter)
 * [BagIt Exporter](Bagit-Exporter)
