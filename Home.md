@@ -1,29 +1,45 @@
-**Using Bulkrax:**
-* [Importers User Interface](https://github.com/samvera-labs/bulkrax/wiki/Importers-User-Interface)
-* [Exporters User Interface](https://github.com/samvera-labs/bulkrax/wiki/Exporters-User-Interface)
-* [Configuring Bulkrax](https://github.com/samvera-labs/bulkrax/wiki/Configuring-Bulkrax)
-* [Customizing Bulkrax](https://github.com/samvera-labs/bulkrax/wiki/Customizing-Bulkrax)
-* [Troubleshooting](https://github.com/samvera-labs/bulkrax/wiki/Troubleshooting)
-* [Controlled Fields](https://github.com/samvera-labs/bulkrax/wiki/Controlled-Fields)
-* [Interacting with Metadata](https://github.com/samvera-labs/bulkrax/wiki/Interacting-with-Metadata)
-* [Visibility, Embargoes, and Leases](https://github.com/samvera/bulkrax/wiki/Visibility,-Embargoes,-and-Leases)
-* [Using Bulkrax without Hyrax](https://github.com/samvera/bulkrax/wiki/Using-Bulkrax-without-Hyrax)
+Bulkrax imports and exports records in bulk for Hyrax and Hyku repositories, and for Rails applications without Hyrax.
 
-**The importers:**
-* [Bulkrax::ImporterJob Overview](https://github.com/samvera-labs/bulkrax/wiki/Bulkrax::ImporterJob-Overview)
-* [CSV Importer](https://github.com/samvera-labs/bulkrax/wiki/CSV-Importer)
-* [XML Importer](https://github.com/samvera-labs/bulkrax/wiki/XML-Importer)
-* [Bagit Importer](https://github.com/samvera-labs/bulkrax/wiki/BagIt-Importer)
-* OAI
-  * [OAI Dublin Core](https://github.com/samvera-labs/bulkrax/wiki/OAI-DC-Importer)
-  * [OAI Qualified Dublin Core](https://github.com/samvera-labs/bulkrax/wiki/OAI-QDC-Importer)
+## Using Bulkrax
 
-**The exporters:**
-* [CSV Exporter](https://github.com/samvera-labs/bulkrax/wiki/CSV-Exporter)
+For collection managers who import and export records.
 
-**The database:**
-* [Status Info - Entity Relationship Diagram](https://github.com/samvera-labs/bulkrax/wiki/ERD-Status-Info)
+* [Importers User Interface](Importers-User-Interface): create, validate, run, and re-run imports, including Guided Import.
+* [CSV Importer](CSV-Importer): how to lay out a CSV, its columns, relationships, and files.
+* [Interacting with Metadata](Interacting-with-Metadata): updating, clearing, and deleting records through an import.
+* [Visibility, Embargoes, and Leases](Visibility,-Embargoes,-and-Leases): setting access on imported records.
+* [Controlled Fields](Controlled-Fields): fields whose values must come from a list, such as rights statements.
+* [BagIt Importer](BagIt-Importer): importing BagIt bags.
+* [XML Importer](XML-Importer): importing XML records.
+* [Exporters User Interface](Exporters-User-Interface): create and download exports.
+* [CSV Exporter](CSV-Exporter): what an exported CSV contains, and re-importing it.
+* [BagIt Exporter](Bagit-Exporter): exporting records as BagIt bags.
+* [Troubleshooting](Troubleshooting): common errors and how to resolve them.
 
-**Machine interfaces:**
-* [JSON API](https://github.com/samvera-labs/bulkrax/wiki/JSON-API)
-* [Command Line Interface](https://github.com/samvera-labs/bulkrax/wiki/CLI)
+## Configuring Bulkrax
+
+For administrators who install Bulkrax and set it up for their users.
+
+* [Configuring Bulkrax](Configuring-Bulkrax): parsers, field mappings, identifiers, and other settings.
+* [Using Bulkrax without Hyrax](Using-Bulkrax-without-Hyrax): running Bulkrax in a Rails application without Hyrax.
+
+## Developing with Bulkrax
+
+For developers who extend Bulkrax.
+
+* [Customizing Bulkrax](Customizing-Bulkrax): custom parsers, entries, and local processing.
+* [Importer Job Overview](https://github.com/samvera/bulkrax/wiki/Bulkrax::ImporterJob-Overview) and [Importer process flowchart](Importer-process-flowchart): how an import runs.
+* [JSON API](JSON-API) and [Command Line Interface](CLI): creating and running importers without the web interface.
+* [Status Info entity relationship diagram](ERD-Status-Info): how statuses are stored.
+
+## Upgrading and older versions
+
+* [Upgrading to version 5.0](Upgrading-to-Version-5.0)
+* [Upgrading to version 4.0](Upgrading-to-Version-4.0)
+* [Upgrading to version 3.0](Upgrading-to-Version-3.0)
+* [Release notes](https://github.com/samvera/bulkrax/releases) for every version.
+
+## Community
+
+* [Institutions using Bulkrax](Bulkrax-Users)
+* [Report a problem or request a feature](https://github.com/samvera/bulkrax/issues)

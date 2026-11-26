@@ -8,7 +8,7 @@ Bulkrax can import from a CSV file that follows the following guidelines.
 * There MUST be something in the field representing the `source_identifier` and `title` for all works (unless you are auto generating source_identifiers in the bulkrax config file)
 
 ## Source Identifier
-​Refer to https://github.com/samvera-labs/bulkrax/wiki/Configuring-Bulkrax#source-identifier.
+​Refer to https://github.com/samvera/bulkrax/wiki/Configuring-Bulkrax#source-identifier.
 
 # Supported fields
 
@@ -24,7 +24,7 @@ In addition, the following columns will be imported:
 
 
 # Properties with multiple values
-A property's value is most often a single string or an array of strings. We are also accounting for the value being an array of hashes. Refer to the [field mapping](https://github.com/samvera-labs/bulkrax/wiki/Configuring-Bulkrax#field-mappings) for more configuration details on how to handle these use cases.
+A property's value is most often a single string or an array of strings. We are also accounting for the value being an array of hashes. Refer to the [field mapping](https://github.com/samvera/bulkrax/wiki/Configuring-Bulkrax#field-mappings) for more configuration details on how to handle these use cases.
 
 There are two ways that a property with multiple values can be imported.
 
@@ -46,7 +46,7 @@ As of `v3.0.0` collections are to be imported as their own row, instead of as a 
   - If you don't want Second Work to be a child of Collection, don't add the Collection source_identifier as a parent
 - Collections can also be children of other collections
 - A "children" column can also be used to establish relationships, but you would use "parents" _or_ "children". Not both.
-- The character separating multiple source identifiers can be a `;`, `|` or whatever value has been established as the delimiter for the parents/children field in your [bulkrax.rb mapping](https://github.com/samvera-labs/bulkrax/wiki/Configuring-Bulkrax#field-mappings)
+- The character separating multiple source identifiers can be a `;`, `|` or whatever value has been established as the delimiter for the parents/children field in your [bulkrax.rb mapping](https://github.com/samvera/bulkrax/wiki/Configuring-Bulkrax#field-mappings)
 
 | source_identifier | model | title | description | parents |
 | --- |  --- |  --- |  --- | --- |
@@ -78,7 +78,7 @@ If either of those already exist, then the existing collection is used. If not, 
 
 # Model
 
-The model column is used to determine the work type. It is not required. In it's absence, either the field mapping or default_work_type will be used. Read more about these in the [Configuration](https://github.com/samvera-labs/bulkrax/wiki/Configuring-Bulkrax#default-work-type) guide.
+The model column is used to determine the work type. It is not required. In it's absence, either the field mapping or default_work_type will be used. Read more about these in the [Configuration](https://github.com/samvera/bulkrax/wiki/Configuring-Bulkrax#default-work-type) guide.
 
 # Importing Files
 
@@ -100,14 +100,14 @@ The `remote_files` column will contain one or more URLs to files which will be d
 
 One or more files can up uploaded into a set that contains metadata. This is referred to as a "File Set".
 
-**NOTE:** Currently (as of v2.1), this method _does not support_ the `file_url_#` and `remote_files` columns mentioned in [Method 1](https://github.com/samvera-labs/bulkrax/wiki/CSV-Importer#method-1). Only the `file_#` column is supported. See the [Important Configuration Details](https://github.com/samvera-labs/bulkrax/wiki/CSV-Importer#important-configuration-details) section below for more details on how to use the `file_#` column.
+**NOTE:** Currently (as of v2.1), this method _does not support_ the `file_url_#` and `remote_files` columns mentioned in [Method 1](https://github.com/samvera/bulkrax/wiki/CSV-Importer#method-1). Only the `file_#` column is supported. See the [Important Configuration Details](https://github.com/samvera/bulkrax/wiki/CSV-Importer#important-configuration-details) section below for more details on how to use the `file_#` column.
 
 The following are required to import File Sets:
 
-- A unique [source_identifier](https://github.com/samvera-labs/bulkrax/wiki/CSV-Importer#source-identifier-)
-- The value "FileSet" (no spaces) in the configured [model column](https://github.com/samvera-labs/bulkrax/wiki/CSV-Importer#model)
-- One or more file names in the [file column](https://github.com/samvera-labs/bulkrax/wiki/CSV-Importer#supported-fields)
-- An [identifier for the parent](https://github.com/samvera-labs/bulkrax/wiki/Configuring-Bulkrax#parent-child-relationship-field-mappings) work that the File Set will be assigned to
+- A unique [source_identifier](https://github.com/samvera/bulkrax/wiki/CSV-Importer#source-identifier)
+- The value "FileSet" (no spaces) in the configured [model column](https://github.com/samvera/bulkrax/wiki/CSV-Importer#model)
+- One or more file names in the [file column](https://github.com/samvera/bulkrax/wiki/CSV-Importer#supported-fields)
+- An [identifier for the parent](https://github.com/samvera/bulkrax/wiki/Configuring-Bulkrax#parent-child-relationship-field-mappings) work that the File Set will be assigned to
   - This identifier could be the Work's Bulkrax `source_identifier` or its ID
 
 Example CSV:
@@ -196,7 +196,7 @@ In Finder, select the CSV and the `files/` folder (`cmd + click` to select multi
 
 # Configuration and Customization
 
-Please see the [Configuration](https://github.com/samvera-labs/bulkrax/wiki/Configuring-Bulkrax) guide for information on how to configure and customize import. For example, by excluding columns from import, or splitting data on specific delimeters.
+Please see the [Configuration](https://github.com/samvera/bulkrax/wiki/Configuring-Bulkrax) guide for information on how to configure and customize import. For example, by excluding columns from import, or splitting data on specific delimeters.
   
   ```
   Bulkrax.setup do | config |
@@ -233,7 +233,7 @@ In addition, the following columns will be imported:
 * model
 
 # Properties with multiple values
-A property's value is most often a single string or an array of strings. We are also accounting for the value being an array of hashes. Refer to the [field mapping](https://github.com/samvera-labs/bulkrax/wiki/Configuring-Bulkrax#field-mappings) for more configuration details on how to handle these use cases.
+A property's value is most often a single string or an array of strings. We are also accounting for the value being an array of hashes. Refer to the [field mapping](https://github.com/samvera/bulkrax/wiki/Configuring-Bulkrax#field-mappings) for more configuration details on how to handle these use cases.
 
 There are two ways that a property with multiple values can be imported.
 
@@ -255,7 +255,7 @@ As of `v.3.0.0` collections are to be imported as their own row, instead of as a
   - If you don't want Second Work to be a child of Collection, don't add the Collection source_identifier as a parent
 - Collections can also be children of other collections
 - A "children" column can also be used to establish relationships, but you would use "parents" _or_ "children". Not both.
-- The character separating multiple source identifiers can be a `;`, `|` or whatever value has been established as the delimiter for the parents/children field in your [bulkrax.rb mapping](https://github.com/samvera-labs/bulkrax/wiki/Configuring-Bulkrax#field-mappings)
+- The character separating multiple source identifiers can be a `;`, `|` or whatever value has been established as the delimiter for the parents/children field in your [bulkrax.rb mapping](https://github.com/samvera/bulkrax/wiki/Configuring-Bulkrax#field-mappings)
 
 | source_identifier | model | title | description | parents |
 | --- |  --- |  --- |  --- | --- |
@@ -287,7 +287,7 @@ If either of those already exist, then the existing collection is used. If not, 
 
 # Model
 
-The model column is used to determine the work type. It is not required. In it's absence, either the field mapping or default_work_type will be used. Read more about these in the [Configuration](https://github.com/samvera-labs/bulkrax/wiki/Configuring-Bulkrax#default-work-type) guide.
+The model column is used to determine the work type. It is not required. In it's absence, either the field mapping or default_work_type will be used. Read more about these in the [Configuration](https://github.com/samvera/bulkrax/wiki/Configuring-Bulkrax#default-work-type) guide.
 
 # Importing Files
 
@@ -309,14 +309,14 @@ The `remote_files` column will contain one or more URLs to files which will be d
 
 One or more files can up uploaded into a set that contains metadata. This is referred to as a "File Set".
 
-**NOTE:** Currently (as of v2.1), this method _does not support_ the `file_url_#` and `remote_files` columns mentioned in [Method 1](https://github.com/samvera-labs/bulkrax/wiki/CSV-Importer#method-1). Only the `file_#` column is supported. See the [Important Configuration Details](https://github.com/samvera-labs/bulkrax/wiki/CSV-Importer#important-configuration-details) section below for more details on how to use the `file_#` column.
+**NOTE:** Currently (as of v2.1), this method _does not support_ the `file_url_#` and `remote_files` columns mentioned in [Method 1](https://github.com/samvera/bulkrax/wiki/CSV-Importer#method-1). Only the `file_#` column is supported. See the [Important Configuration Details](https://github.com/samvera/bulkrax/wiki/CSV-Importer#important-configuration-details) section below for more details on how to use the `file_#` column.
 
 The following are required to import File Sets:
 
-- A unique [source_identifier](https://github.com/samvera-labs/bulkrax/wiki/CSV-Importer#source-identifier-)
-- The value "FileSet" (no spaces) in the configured [model column](https://github.com/samvera-labs/bulkrax/wiki/CSV-Importer#model)
-- One or more file names in the [file column](https://github.com/samvera-labs/bulkrax/wiki/CSV-Importer#supported-fields)
-- An [identifier for the parent](https://github.com/samvera-labs/bulkrax/wiki/Configuring-Bulkrax#parent-child-relationship-field-mappings) work that the File Set will be assigned to
+- A unique [source_identifier](https://github.com/samvera/bulkrax/wiki/CSV-Importer#source-identifier)
+- The value "FileSet" (no spaces) in the configured [model column](https://github.com/samvera/bulkrax/wiki/CSV-Importer#model)
+- One or more file names in the [file column](https://github.com/samvera/bulkrax/wiki/CSV-Importer#supported-fields)
+- An [identifier for the parent](https://github.com/samvera/bulkrax/wiki/Configuring-Bulkrax#parent-child-relationship-field-mappings) work that the File Set will be assigned to
   - This identifier could be the Work's Bulkrax `source_identifier` or its ID
 
 Example CSV:
@@ -379,4 +379,4 @@ In Finder, select the CSV and the `files/` folder (`cmd + click` to select multi
 
 # Configuration and Customization
 
-Please see the [Configuration](https://github.com/samvera-labs/bulkrax/wiki/Configuring-Bulkrax) guide for information on how to configure and customize import. For example, by excluding columns from import, or splitting data on specific delimeters.
+Please see the [Configuration](https://github.com/samvera/bulkrax/wiki/Configuring-Bulkrax) guide for information on how to configure and customize import. For example, by excluding columns from import, or splitting data on specific delimeters.

@@ -6,7 +6,7 @@
 - When the column header is present and the value is empty, the metadata will be deleted 
 - When the column header is not present, the metadata will not be changed 
 
-Note: You can configure the `Bulkrax::ObjectFactory` to remove blank values.  See https://github.com/samvera-labs/bulkrax/pull/708 for more details.  This is considered an experimental feature allows to move from the above assumptions towards different implementations.
+Note: You can configure the `Bulkrax::ObjectFactory` to remove blank values.  See https://github.com/samvera/bulkrax/pull/708 for more details.  This is considered an experimental feature allows to move from the above assumptions towards different implementations.
 
 ### Breakdown
 

@@ -1,6 +1,6 @@
 # Configuration
 
-Please see the [Configuring Bulkrax](https://github.com/samvera-labs/bulkrax/wiki/Configuring-Bulkrax) guide for how to customize Bulkrax through configuration.
+Please see the [Configuring Bulkrax](https://github.com/samvera/bulkrax/wiki/Configuring-Bulkrax) guide for how to customize Bulkrax through configuration.
 
 # Local Metadata Processing
 
@@ -42,7 +42,7 @@ Bulkrax comes with a small (and growing) set of Parsers and Entries, but there w
 
 For common formats we encourage contributions to Bulkrax. The following guide is written for both bulkrax and local application implementation.
 
-Before continuing, please read about the [Anatomy of Bulkrax](Anatomy).
+Before continuing, read [how an import runs](https://github.com/samvera/bulkrax/wiki/Bulkrax::ImporterJob-Overview).
 
 ## Creating an Entry
 

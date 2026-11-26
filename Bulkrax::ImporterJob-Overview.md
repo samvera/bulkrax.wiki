@@ -1,4 +1,4 @@
-In [Bulkrax](https://github.com/samvera-labs/bulkrax) we have a primary job: `Bulkrax::ImporterJob`, it handles importing both collections and works via the `Bulkrax::Importer#import_collections` and `Bullkrax::Importer#import_works`.  Below are the two sequence diagrams for performing the `Bulkrax::ImportCollectionJob` and `Bulkrax::ImportWorkJob`
+In [Bulkrax](https://github.com/samvera/bulkrax) we have a primary job: `Bulkrax::ImporterJob`, it handles importing both collections and works via the `Bulkrax::Importer#import_collections` and `Bullkrax::Importer#import_works`.  Below are the two sequence diagrams for performing the `Bulkrax::ImportCollectionJob` and `Bulkrax::ImportWorkJob`
 
 **The Collections**
 
@@ -55,4 +55,4 @@ For imports, we look to `Bulkrax::ImportBehavior`.
 
 ![bulkrax-entry-for-import-diagram](https://user-images.githubusercontent.com/2130/197023526-9a0331f1-f0fe-4789-9421-3f118a793468.png)
 
-Within the `Bulkrax::ObjectFactory` is where [Bulkrax](https://github.com/samvera-labs/bulkrax) connects into Hyrax’s actor stack to perform creates and updates to the Work and Collection objects.
+Within the `Bulkrax::ObjectFactory` is where [Bulkrax](https://github.com/samvera/bulkrax) connects into Hyrax’s actor stack to perform creates and updates to the Work and Collection objects.

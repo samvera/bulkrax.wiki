@@ -46,7 +46,7 @@ end
 
 ## Work Identifier
 
-In Bulkrax, the representative `work_identifier` attribute must exist on the Work, FileSet and Collection models, and be unique for all identifiers in the hyrax/hyku app. It will be used to store the [source identifier](https://github.com/samvera-labs/bulkrax/wiki/Configuring-Bulkrax#source-identifier) on those models. When the import runs, it checks whether a model already exists with the same `work_identifier: source_identifier` property, and if so, it updates that existing model. If it does not, then a new model is created.
+In Bulkrax, the representative `work_identifier` attribute must exist on the Work, FileSet and Collection models, and be unique for all identifiers in the hyrax/hyku app. It will be used to store the [source identifier](https://github.com/samvera/bulkrax/wiki/Configuring-Bulkrax#source-identifier) on those models. When the import runs, it checks whether a model already exists with the same `work_identifier: source_identifier` property, and if so, it updates that existing model. If it does not, then a new model is created.
 
 There are three ways to set the attribute:
 ​
@@ -88,7 +88,7 @@ In Bulkrax, a field (header) representing the `source_identifier` must exist on 
   ```
 
 ### Value
-The value corresponding to the field above must be unique throughout the entire database. You cannot use your separator (e.g. "|" or ";") in this value on the imported document and it is recommended that file naming conventions are followed in that there are no spaces, etc. The value in the field will be stored as the value of the [work identifier](https://github.com/samvera-labs/bulkrax/wiki/Configuring-Bulkrax#work-identifier) on the Work, FileSet or Collection. When the import runs, it checks whether a model already exists with the same `work_identifier: source_identifier` property, and if so, it updates that existing model. If it does not, then a new model is created.
+The value corresponding to the field above must be unique throughout the entire database. You cannot use your separator (e.g. "|" or ";") in this value on the imported document and it is recommended that file naming conventions are followed in that there are no spaces, etc. The value in the field will be stored as the value of the [work identifier](https://github.com/samvera/bulkrax/wiki/Configuring-Bulkrax#work-identifier) on the Work, FileSet or Collection. When the import runs, it checks whether a model already exists with the same `work_identifier: source_identifier` property, and if so, it updates that existing model. If it does not, then a new model is created.
 
 There are two ways to set this value:
 
@@ -162,9 +162,9 @@ end
 
 Mappings: `related_children_field_mapping`, `related_parents_field_mapping`
 
-The fields in the incoming import data used to identify a parent-child relationship. These are set per Entry. Both mappings accept IDs as well as [Bulkrax source_identifiers](#work-identifier-fields-). 
+The fields in the incoming import data used to identify a parent-child relationship. These are set per Entry. Both mappings accept IDs as well as [Bulkrax source_identifiers](#source-identifier). 
 
-Similarly to [source_identifier](#work-identifier-fields-), these mappings are declared on one of the [field mappings](#field-mappings): 
+Similarly to [source_identifier](#source-identifier), these mappings are declared on one of the [field mappings](#field-mappings): 
 
 ```ruby
 Bulkrax.setup do |config|

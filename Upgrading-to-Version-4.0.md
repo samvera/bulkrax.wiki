@@ -1,5 +1,5 @@
 # Breaking Changes
-- When upgrading to this version, you may desire to run this [rake task](https://github.com/samvera-labs/bulkrax/blob/main/lib/tasks/bulkrax_tasks.rake#L5). If you do not, you will simply need to rerun any exporter who's file you want access to again, or create a new exporter.
+- When upgrading to this version, you may desire to run this [rake task](https://github.com/samvera/bulkrax/blob/v4.0.0/lib/tasks/bulkrax_tasks.rake#L5). If you do not, you will simply need to rerun any exporter who's file you want access to again, or create a new exporter.
 
 ## expected behavior
 ### csv

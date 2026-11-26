@@ -214,11 +214,11 @@ If you hit unexpected behavior, please open an issue on the Bulkrax GitHub repos
 * **Administrative Set** (required): A Hyrax Admin Set chosen from the provided drop-down.
 * **Frequency**: Most commonly used for OAI-PMH, this field is used to specify when the import will be run. The default is 'Once (on save).
 * **Limit**: If a number is provided, only that number of items are imported. This can be used to perform a small test import prior to a full import. If the value is 0 or blank, all items are imported.
-* **Parser** (required): The Import Parser, eg. CSV, Bagit, XML or OAI-PMH, to use for the import, chosen from the provided drop-down. The list of parsers that appear in the drop-down is configurable, please see the [Configuration Guide](https://github.com/samvera-labs/bulkrax/wiki/Configuration) for further information. 
+* **Parser** (required): The Import Parser, eg. CSV, Bagit, XML or OAI-PMH, to use for the import, chosen from the provided drop-down. The list of parsers that appear in the drop-down is configurable, please see the [Configuration Guide](https://github.com/samvera/bulkrax/wiki/Configuring-Bulkrax) for further information. 
 
 ## Parser-specific options
 
-Each parser has a set of fields that are drawn on the form on choosing the parser. The help text on the form should provide guidance on the use of those fields. If it doesn't, please create an [issue](https://github.com/samvera-labs/bulkrax/issues) or submit a Pull Request with improved help text.
+Each parser has a set of fields that are drawn on the form on choosing the parser. The help text on the form should provide guidance on the use of those fields. If it doesn't, please create an [issue](https://github.com/samvera/bulkrax/issues) or submit a Pull Request with improved help text.
 
 ## Saving the Importer
 

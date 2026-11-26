@@ -25,7 +25,7 @@ This page details information about existing importers. Per row there are 5 clic
   - All
     - Export all works, file sets and collections, along with their metadata, for that tenant
 * **Limit**: If a number is provided, only that number of items are exported. This can be used to perform a small test export prior to a full import. If the value is 0 or blank, all items are exported.
-* **Include Generated Metadata?**: This is not available for Bagit exporting. More info can be found [here](https://github.com/samvera-labs/bulkrax/wiki/CSV-Exporter#include-generated-metadata).
+* **Include Generated Metadata?**: This is not available for Bagit exporting. More info can be found [here](https://github.com/samvera/bulkrax/wiki/CSV-Exporter#include-generated-metadata).
 * **Include Thumbnails?**: Include thumbnail in the export
 * **Visibility**: Filter the exported works by visibility if you'd like
 * **Status**: Filter the exported works by status if you'd like
