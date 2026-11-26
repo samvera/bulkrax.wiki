@@ -36,7 +36,5 @@ _Help_
 * [Status Info ERD](ERD-Status-Info)
 
 **Upgrading**
-* [Version 5.0](Upgrading-to-Version-5.0)
-* [Version 4.0](Upgrading-to-Version-4.0)
-* [Version 3.0](Upgrading-to-Version-3.0)
 * [Release notes](https://github.com/samvera/bulkrax/releases)
+* Older guides: [5.0](Upgrading-to-Version-5.0), [4.0](Upgrading-to-Version-4.0), [3.0](Upgrading-to-Version-3.0)

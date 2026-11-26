@@ -42,10 +42,8 @@ For developers who extend Bulkrax.
 
 ## Upgrading and older versions
 
-* [Upgrading to version 5.0](Upgrading-to-Version-5.0)
-* [Upgrading to version 4.0](Upgrading-to-Version-4.0)
-* [Upgrading to version 3.0](Upgrading-to-Version-3.0)
-* [Release notes](https://github.com/samvera/bulkrax/releases) for every version.
+* [Release notes](https://github.com/samvera/bulkrax/releases): what changed in every version, and what to do when upgrading to it. Start here for version 6.0 and later.
+* Upgrade guides for earlier versions: [5.0](Upgrading-to-Version-5.0), [4.0](Upgrading-to-Version-4.0), [3.0](Upgrading-to-Version-3.0).
 
 ## Community
 
