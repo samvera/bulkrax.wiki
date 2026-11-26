@@ -47,5 +47,4 @@ For developers who extend Bulkrax.
 
 ## Community
 
-* [Institutions using Bulkrax](Bulkrax-Users)
 * [Report a problem or request a feature](https://github.com/samvera/bulkrax/issues)
