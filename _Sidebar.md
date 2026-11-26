@@ -2,17 +2,25 @@
 
 **Using Bulkrax**
 * [Getting Started](Getting-Started)
+
+_Importing_
 * [Importers User Interface](Importers-User-Interface)
 * [CSV Importer](CSV-Importer)
-* [Interacting with Metadata](Interacting-with-Metadata)
-* [Visibility, Embargoes, and Leases](Visibility,-Embargoes,-and-Leases)
-* [Controlled Fields](Controlled-Fields)
+  * [Visibility, Embargoes, and Leases](Visibility,-Embargoes,-and-Leases)
+  * [Controlled Fields](Controlled-Fields)
 * [BagIt Importer](BagIt-Importer)
 * [XML Importer](XML-Importer)
 * [OAI Importer](OAI-Importer)
+
+_Changing imported records_
+* [Interacting with Metadata](Interacting-with-Metadata)
+
+_Exporting_
 * [Exporters User Interface](Exporters-User-Interface)
 * [CSV Exporter](CSV-Exporter)
 * [BagIt Exporter](Bagit-Exporter)
+
+_Help_
 * [Troubleshooting](Troubleshooting)
 
 **Configuring Bulkrax**
