@@ -21,9 +21,6 @@ For collection managers who import and export records.
 * [CSV Exporter](CSV-Exporter): what an exported CSV contains, and round tripping.
 * [BagIt Exporter](Bagit-Exporter): exporting records as BagIt bags.
 
-**When something goes wrong**
-* [Troubleshooting](Troubleshooting): common errors and how to fix them.
-
 ## Configuring Bulkrax
 
 For administrators who install Bulkrax and set it up for their users.
@@ -45,6 +42,7 @@ For developers who extend Bulkrax.
 * [Release notes](https://github.com/samvera/bulkrax/releases): what changed in every version, and what to do when upgrading to it. Start here for version 6.0 and later.
 * Upgrade guides for earlier versions: [5.0](Upgrading-to-Version-5.0), [4.0](Upgrading-to-Version-4.0), [3.0](Upgrading-to-Version-3.0).
 
-## Community
+## Getting help
 
+* [Troubleshooting](Troubleshooting): common errors and how to fix them.
 * [Report a problem or request a feature](https://github.com/samvera/bulkrax/issues)

@@ -20,9 +20,6 @@ _Exporting_
 * [CSV Exporter](CSV-Exporter)
 * [BagIt Exporter](Bagit-Exporter)
 
-_Help_
-* [Troubleshooting](Troubleshooting)
-
 **Configuring Bulkrax**
 * [Configuring Bulkrax](Configuring-Bulkrax)
 * [Using Bulkrax without Hyrax](Using-Bulkrax-without-Hyrax)
@@ -38,3 +35,7 @@ _Help_
 **Upgrading**
 * [Release notes](https://github.com/samvera/bulkrax/releases)
 * Older guides: [5.0](Upgrading-to-Version-5.0), [4.0](Upgrading-to-Version-4.0), [3.0](Upgrading-to-Version-3.0)
+
+**Getting help**
+* [Troubleshooting](Troubleshooting)
+* [Report a problem](https://github.com/samvera/bulkrax/issues)
