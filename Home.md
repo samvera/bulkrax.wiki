@@ -35,15 +35,15 @@ For administrators who install Bulkrax and set it up for their users.
 
 For developers who extend Bulkrax.
 
-* [Customizing Bulkrax](Customizing-Bulkrax): custom parsers, entries, and local processing.
-* [Importer Job Overview](https://github.com/samvera/bulkrax/wiki/Bulkrax::ImporterJob-Overview) and [Importer process flowchart](Importer-process-flowchart): how an import runs.
-* [JSON API](JSON-API) and [Command Line Interface](CLI): creating and running importers without the web interface.
+* [Customizing Bulkrax](Customizing-Bulkrax): changing each row's metadata, custom matchers, Guided Import checks, custom parsers and entries, and every extension point.
+* [How an import runs](https://github.com/samvera/bulkrax/wiki/Bulkrax::ImporterJob-Overview): each job, queue and retry, with a [flowchart](Importer-process-flowchart).
+* [JSON API](JSON-API) and [Command Line Interface](CLI): what works without the web interface in Bulkrax 10.0.
 * [Status Info entity relationship diagram](ERD-Status-Info): how statuses are stored.
 
 ## Upgrading and older versions
 
-* [Release notes](https://github.com/samvera/bulkrax/releases): what changed in every version, and what to do when upgrading to it. Start here for version 6.0 and later.
-* Upgrade guides for earlier versions: [5.0](Upgrading-to-Version-5.0), [4.0](Upgrading-to-Version-4.0), [3.0](Upgrading-to-Version-3.0).
+* [Release notes](https://github.com/samvera/bulkrax/releases): what changed in every version.
+* Upgrade guides: what to do when upgrading to each major version: [10.0](Upgrading-to-Version-10.0), [9.0](Upgrading-to-Version-9.0), [8.0](Upgrading-to-Version-8.0), [7.0](Upgrading-to-Version-7.0), [6.0](Upgrading-to-Version-6.0), [5.0](Upgrading-to-Version-5.0), [4.0](Upgrading-to-Version-4.0), [3.0](Upgrading-to-Version-3.0).
 
 ## Getting help
 

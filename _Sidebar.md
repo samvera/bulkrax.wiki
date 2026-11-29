@@ -29,15 +29,14 @@ _Exporting_
 
 **Developing with Bulkrax**
 * [Customizing Bulkrax](Customizing-Bulkrax)
-* [Importer Job Overview](https://github.com/samvera/bulkrax/wiki/Bulkrax::ImporterJob-Overview)
-* [Importer process flowchart](Importer-process-flowchart)
+* [How an import runs](https://github.com/samvera/bulkrax/wiki/Bulkrax::ImporterJob-Overview)
 * [JSON API](JSON-API)
 * [Command Line Interface](CLI)
 * [Status Info ERD](ERD-Status-Info)
 
 **Upgrading**
 * [Release notes](https://github.com/samvera/bulkrax/releases)
-* Older guides: [5.0](Upgrading-to-Version-5.0), [4.0](Upgrading-to-Version-4.0), [3.0](Upgrading-to-Version-3.0)
+* Guides: [10.0](Upgrading-to-Version-10.0), [9.0](Upgrading-to-Version-9.0), [8.0](Upgrading-to-Version-8.0), [7.0](Upgrading-to-Version-7.0), [6.0](Upgrading-to-Version-6.0), [5.0](Upgrading-to-Version-5.0), [4.0](Upgrading-to-Version-4.0), [3.0](Upgrading-to-Version-3.0)
 
 **Getting help**
 * [Troubleshooting](Troubleshooting)

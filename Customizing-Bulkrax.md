@@ -1,127 +1,179 @@
-# Configuration
+This page is for developers changing how Bulkrax imports and exports: adjusting each row's metadata, parsing values with a custom matcher, adding Guided Import checks, and writing new parsers and entries. For settings that need no code, see [Configuring Bulkrax](Configuring-Bulkrax). To understand the order things happen in, read [how an import runs](https://github.com/samvera/bulkrax/wiki/Bulkrax::ImporterJob-Overview) first.
 
-Please see the [Configuring Bulkrax](https://github.com/samvera/bulkrax/wiki/Configuring-Bulkrax) guide for how to customize Bulkrax through configuration.
+**On this page**
 
-# Local Metadata Processing
+* [Changing each row's metadata (`add_local`)](#changing-each-rows-metadata-add_local)
+* [Custom matchers](#custom-matchers)
+* [Custom Guided Import checks](#custom-guided-import-checks)
+* [Overriding Bulkrax code](#overriding-bulkrax-code)
+* [Custom parsers and entries](#custom-parsers-and-entries)
+  * [Creating an entry](#creating-an-entry)
+  * [Creating a parser](#creating-a-parser)
+  * [Creating a field partial](#creating-a-field-partial)
+  * [Registering the parser](#registering-the-parser)
+* [Extension points](#extension-points)
 
-When you run the bulkrax install (`rails g bulkrax:install`), a file called `has_local_processing.rb` is written to `app/models/concerns/bulkrax`.
+# Changing each row's metadata (`add_local`)
 
-This file contains an empty method stub called `.add_local`. This method is run at the end of the `.build_metadata` method.
+The install generator writes `app/models/concerns/bulkrax/has_local_processing.rb` with an empty `add_local` method. Bulkrax calls it at the end of building each row's metadata, for CSV, OAI and RDF entries, after the row's values are in `parsed_metadata` (the attributes sent to the repository). Change `parsed_metadata` there:
 
-The purpose of `.build_metadata` is to process the raw metadata from the import and turn it into `parsed_metadata` - a data hash that can be consumed by the factory and used to create the work.
-
-The `.add_local` method is provided as a convenient place to overwrite the default behaviour of the underlying Bulkrax code.
-
-For example:
-
-I have a specific use case to append a string to the beginning of the title.
-
-The default `.build_metadata` creates the following parsed_metadata:
-
-{
-	title: 'My title',
-	other fields
-}
-
-I can override the title using `.add_local` like so:
-
-```
-	def add_local
-		current_title = self.parsed_metadata['title]
-		self.parsed_metadata['title] = "Some appended text : {current_title}"
-	end
+```ruby
+# app/models/concerns/bulkrax/has_local_processing.rb
+module Bulkrax
+  module HasLocalProcessing
+    def add_local
+      title = parsed_metadata['title']
+      parsed_metadata['title'] = Array(title).map { |t| "Digitized: #{t}" } if title.present?
+    end
+  end
+end
 ```
 
-# Local Overrides
+`add_local` runs on every row, so keep it fast and leave rows it does not apply to unchanged.
 
-Where overrides through `.has_local_processing` do not suffice (for example, to override parser, rather than entry, behavior), there are various mechanisms for overriding that can be used to alter the behaviour of specific methods. For example `class_eval` or `prepend` can be used during load time to alter specific code.
+# Custom matchers
 
-# Custom Parsers and Entries
+A **matcher** turns one cell into the value or values stored in a field. It applies the mapping's options in this order:
 
-Bulkrax comes with a small (and growing) set of Parsers and Entries, but there will inevitably be time where support for a different format is needed.
+1. Returns nothing if the mapping is `excluded`, or the field is reserved.
+2. Applies `if:` and returns nothing if the value does not match. In Bulkrax 10.0 an empty cell in a column with `if:` raises an error; give such columns a value or remove `if:`.
+3. Collapses line breaks and tabs to spaces and trims the value.
+4. Splits it if the mapping has `split:`.
+5. Turns a single-item list back into a single value.
+6. If the mapping has `parsed: true`, runs the matcher's `parse_<name>` method on each value. A method that returns `nil` drops that value.
 
-For common formats we encourage contributions to Bulkrax. The following guide is written for both bulkrax and local application implementation.
+Each entry class picks its matcher with `self.matcher_class`. `Bulkrax::CsvEntry` uses `Bulkrax::CsvMatcher`; other entries use `Bulkrax::ApplicationMatcher`.
 
-Before continuing, read [how an import runs](https://github.com/samvera/bulkrax/wiki/Bulkrax::ImporterJob-Overview).
+## Adding a parse method
 
-## Creating an Entry
+A parse method runs only when **all three** are true:
 
-eg. app/models/bulkrax/foo_entry.rb
+* The matcher has a method named `parse_<name>`.
+* `<name>` is listed in the matcher's `parsed_fields`.
+* The field's mapping has `parsed: true`.
 
-The Entry class:
-* MUST inherit from Bulkrax::Entry
-* OPTIONALLY inherit from a subclass of Bulkrax::Entry
+Missing any one of them, the value is stored as it is, without an error. For example, to normalize `date_created` values in CSV imports:
 
-For import:
-* MUST implement self.fields_from_data(data)
-* MUST implement self.read_data(path)
-* MUST implement self.data_for_entry(data, path = nil)
-* OPTIONALLY implement self.collection_field
-* OPTIONALLY implement self.children_field
-* OPTIONALLY implement self.matcher_class
-* MUST implement record
-* MUST implement build_metadata
-* OPTIONALLY implement collections_created?
-* OPTIONALLY implement find_or_create_collection_ids
+```ruby
+# config/initializers/bulkrax_matchers.rb
+Rails.application.config.to_prepare do
+  Bulkrax::CsvMatcher.class_eval do
+    def parse_date_created(src)
+      Date.parse(src).iso8601
+    rescue ArgumentError
+      src # keep values that are not dates as they are
+    end
+  end
+  Bulkrax::CsvMatcher.parsed_fields += ['date_created'] unless Bulkrax::CsvMatcher.parsed_fields.include?('date_created')
+end
+```
 
-For export:
-* MUST implement build_export_metadata
+```ruby
+# Bulkrax initializer, or the tenant's field mappings in Hyku
+config.field_mappings['Bulkrax::CsvParser']['date_created'] = { from: ['date_created'], parsed: true }
+```
 
-Notes:
-* Refer to the Bulkrax codebase for documentation on the purpose of each method.
-* If subclassing an exiting Entry, some of the listed methods may not need to be overridden.
-* If supporting collections, an accompanying Collection Entry is required (eg. FooCollectionEntry.rb) and `.collections_created?` and `find_or_create_collection_ids` will be needed on FooEntry.
+Things to know:
 
-## Creating a Parser
+* `parsed_fields` is matched by **substring**: the first entry contained in the field name is used. With `date` in the list, `date_created` would call `parse_date`. Use full field names.
+* Columns without a mapping get `parsed: true` only when **`ApplicationMatcher`** (not `CsvMatcher`) has the method. For a method added to `CsvMatcher`, add a mapping with `parsed: true`.
+* The built-in parse methods are `remote_files`, `language`, `subject`, `types`, `model`, `resource_type` and `format_original`. Overriding one changes every import that parses that field.
 
-eg. app/parsers/bulkrax/foo_parser.rb
+## A matcher for a new entry
 
-The Parser class:
-* MUST inherit from Bulkrax::ApplicationParser
-* OPTIONALLY inherit from a subclass of Bulkrax::ApplicationParser
-* MUST implement entry_class
-* MUST implement collection_entry_class
-* MUST implement records(opts = {})
-* MUST implement create_collections
-* MUST implement create_works
-* MUST implement setup_export_file (if export_supported?)
-* MUST implement write_files (if export_supported?)
-* OPTIONALLY implement valid_import? (default: true)
-* OPTIONALLY implement total (default: 0)
-* OPTIONALLY implement self.export_supported? (default: false)
-* OPTIONALLY implement self.import_supported? (default: true)
+A new entry can have its own matcher. Inherit from `Bulkrax::ApplicationMatcher` (or a subclass), add or override methods, and return the class from the entry's `self.matcher_class`.
 
-Notes:
-* Refer to the Bulkrax codebase for documentation on the purpose of each method.
-* If subclassing an exiting Parser, some of the listed methods may not need to be overridden.
-* collection_entry_class is only required If supporting collections
-* The Parser and Entry do not have to have the same base name (eg. BagitImporter can import CSVEntry or RDFEntry)
+# Custom Guided Import checks
 
-## Creating a Matcher
+Guided Import runs a list of checks on every row (`config.csv_row_validators`). Add your own with `register_csv_row_validator`:
 
-eg. app/matchers/bulkrax/FooMatcher.rb
+```ruby
+module MyApp
+  module RequireYearInDate
+    def self.call(record, row_index, context)
+      date = record[:raw_row]['date_created']
+      return if date.blank? || date.match?(/\d{4}/)
 
-A Matcher is not required. Create a Matcher if specific parsing behaviour is required for the new Entry.
+      context[:errors] << { row: row_index, source_identifier: record[:source_identifier],
+                              severity: 'warning', category: 'date_without_year',
+                              column: 'date_created', value: date,
+                              message: "'#{date}' has no year." }
+    end
+  end
+end
 
-* MUST inherit from Bulkrax::ApplicationMatcher
-* OPTIONALLY inherit from a subclass of Bulkrax::ApplicationMatcher
+Bulkrax.setup do |config|
+  config.register_csv_row_validator(MyApp::RequireYearInDate)
+end
+```
 
-ApplicationMatcher is a complete class, no methods are required on a sub-class. Override / add any methods needed for parsing the entry data.
+A check receives the row (`record[:raw_row]` holds the cells by header), its line number in the CSV (the first data row is 2), and a shared `context`. Add each problem to `context[:errors]`, with `severity: 'error'` or `severity: 'warning'`; that is the list Guided Import reports. (`context` also has a `:warnings` key, but nothing reads it.) Register checks rather than replacing `config.csv_row_validators`, so checks added to Bulkrax later still run.
+
+# Overriding Bulkrax code
+
+When `add_local`, a matcher or a setting is not enough, override Bulkrax classes in the application with a module prepended at load time (inside `Rails.application.config.to_prepare`), so the change survives code reloading. Keep overrides small and mark each changed method, so they can be checked when Bulkrax is upgraded.
+
+# Custom parsers and entries
+
+Bulkrax comes with parsers for CSV, BagIt, XML and OAI. For a new format, write a **parser** (reads the source and creates one entry per record) and an **entry** (turns one record into metadata and builds the record). Common formats are welcome as contributions to Bulkrax.
+
+## Creating an entry
+
+For example `app/models/bulkrax/foo_entry.rb`, inheriting from `Bulkrax::Entry` or one of its subclasses (such as `Bulkrax::CsvEntry`).
+
+For import, implement:
+
+| Method | Purpose |
+|---|---|
+| `self.read_data(path)` | Read the metadata file. |
+| `self.fields_from_data(data)` | The field names present in the data (used to build default mappings). |
+| `self.data_for_entry(data, source_id, parser)` | The raw metadata for one record, stored on the entry. |
+| `build_metadata` | Turn the raw metadata into `parsed_metadata`. Usually calls `add_metadata` for each field, then `add_visibility`, `add_rights_statement`, `add_admin_set_id` and `add_local`. |
+| `record` | The record's raw data, as used by `build_metadata`. |
+| `self.matcher_class` (optional) | The matcher to use; defaults to `Bulkrax::ApplicationMatcher`. |
+| `self.parent_field(parser)`, `self.child_field(parser)` (optional) | The fields holding relationships; default to the parser's relationship mappings. |
+
+For export, implement `build_export_metadata`, which fills `parsed_metadata` from the repository record.
+
+Collections and file sets usually get their own entry classes (for example `FooCollectionEntry`, `FooFileSetEntry`), returned by the parser.
+
+## Creating a parser
+
+For example `app/parsers/bulkrax/foo_parser.rb`, inheriting from `Bulkrax::ApplicationParser` or one of its subclasses.
+
+| Method | Purpose |
+|---|---|
+| `entry_class`, `collection_entry_class`, `file_set_entry_class` | The entry classes for each kind of record. Each raises `NotImplementedError` until defined. |
+| `records(opts = {})` | All records in the source. |
+| `works`, `collections`, `file_sets` | The records of each kind. `create_objects` calls these by name for each type it imports. |
+| `works_total` | The number of works, for the importer's counts. Required: `ApplicationParser` does not define it. |
+| `collections_total`, `file_sets_total` | Optional; default 0. |
+| `valid_import?` | Optional checks before any row runs; return false to stop the import. |
+| `self.import_supported?`, `self.export_supported?` | Optional; default true and false. |
+| `setup_export_file`, `write_files` | Required when `export_supported?` is true. |
+
+`create_collections`, `create_works`, `create_file_sets` and `create_relationships` are provided; they call `create_objects` with one type each. A parser and its entries need not share a name: the BagIt parser uses CSV entries.
 
 ## Creating a field partial
 
-eg. app/views/bulkrax/importers/_foo_fields.html.erb or app/views/bulkrax/exporters/_foo_fields.html.erb
+The importer form shows each parser's own fields from a partial, for example `app/views/bulkrax/importers/_foo_fields.html.erb`. Its outermost element must have a class matching the partial's name (`<div class='foo_fields'>`). A parser can reuse an existing partial. If a new partial does not appear when the parser is chosen, clear the application's cache (`rm -rf tmp/cache/*`) and reload.
 
-The field partial defines fields specific to the Parser which will be displayed on the Importer#new and Importer#edit pages. The name of the field partial for each parser is defined in the configuration. It may be that the new parser can use one of the existing field partials. The outer div must have a class that matches the field partial's name. For example _xml_fields.html.erb has `<div class='xml_fields'>` as its outer div.
+## Registering the parser
 
-**Note:** If the field partial isn't showing up on the page when selecting the newly created parser in the dropdown, try running the following command in the terminal and refreshing the page: `docker-compose exec rm -r tmp/cache/*`
+Add the parser to `config.parsers` in the Bulkrax initializer, with its name, class and partial. See [Configuring Bulkrax: Parsers](Configuring-Bulkrax#parsers).
 
-## Configure your Parser and Entry
+# Extension points
 
-In Bulkrax
-
-> lib/bulkrax.rb and lib/generators/bulkrax/templates/config/initializers/bulkrax.rb
-
-In a local application
-
-> config/initialisers/bulkrax.rb
+| To change | Use |
+|---|---|
+| Each row's metadata | `add_local` ([above](#changing-each-rows-metadata-add_local)) |
+| How cells become values | Field mapping options; custom matchers ([above](#custom-matchers)) |
+| What Guided Import checks | `register_csv_row_validator` ([above](#custom-guided-import-checks)) |
+| How records are found, created, updated and deleted | `config.object_factory`: a subclass of `Bulkrax::ValkyrieObjectFactory`, or a class implementing `Bulkrax::ObjectFactoryInterface` ([Using Bulkrax without Hyrax](Using-Bulkrax-without-Hyrax)) |
+| Which class a `model` value means | `config.factory_class_name_coercer` ([Configuring Bulkrax](Configuring-Bulkrax#object-factory-and-models)) |
+| How parents and children are linked | `config.relationship_job_class`: a job class replacing `Bulkrax::CreateRelationshipsJob` |
+| Blank values sent to the repository | `transformation_removes_blank_hash_values` on the factory class |
+| Who may import and export | The four methods from `Bulkrax::AbilityBehavior` ([Installing and enabling Bulkrax](Installing-and-Enabling-Bulkrax#permissions)) |
+| What an export writes | Field mappings (`join`, `generated`, `skip_object_for_model_names`); `build_export_metadata` in a custom entry |
+| New formats | Custom parsers and entries ([above](#custom-parsers-and-entries)) |
+| Interface text | Bulkrax's locale files (`config/locales/bulkrax.*.yml`); override keys in the application's own locale files |
