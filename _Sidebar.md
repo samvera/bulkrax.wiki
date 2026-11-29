@@ -21,7 +21,10 @@ _Exporting_
 * [BagIt Exporter](Bagit-Exporter)
 
 **Configuring Bulkrax**
+* [Installing and enabling](Installing-and-Enabling-Bulkrax)
 * [Configuring Bulkrax](Configuring-Bulkrax)
+* [Repository modes](Repository-Modes)
+* [Common gotchas](Common-Gotchas)
 * [Using Bulkrax without Hyrax](Using-Bulkrax-without-Hyrax)
 
 **Developing with Bulkrax**

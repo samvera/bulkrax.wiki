@@ -1,364 +1,182 @@
-Bulkrax has a range of configuration options. Once the Bulkrax installation has been run (`rails g bulkrax:install`), a configuration file will be added at the following location:
+Bulkrax is configured in the application, mostly in one initializer. This page explains where each setting lives, how field mappings connect import columns to your work types' fields, and every setting Bulkrax 10.0 offers. To install Bulkrax and make it available to users, see [Installing and enabling Bulkrax](Installing-and-Enabling-Bulkrax).
 
-```
-# config/initializers/bulkrax.rb
-```
+**On this page**
 
-Defaults are in place for the various available configurations. To view defaults via the rails console:
+* [Where configuration lives](#where-configuration-lives)
+* [Parsers](#parsers)
+* [Field mappings](#field-mappings)
+  * [Mapping options](#mapping-options)
+  * [Splitting a cell into several values](#splitting-a-cell-into-several-values)
+  * [Default field mapping](#default-field-mapping)
+  * [Mapping from objects](#mapping-from-objects)
+* [Work Identifier](#work-identifier)
+* [Source Identifier](#source-identifier)
+* [Parent-child relationship field mappings](#parent-child-relationship-field-mappings)
+* [Generated Metadata](#generated-metadata)
+* [Default work type](#default-work-type)
+* [Required elements](#required-elements)
+* [Reserved properties](#reserved-properties)
+* [Controlled properties](#controlled-properties)
+* [Object factory and models](#object-factory-and-models)
+* [Jobs and locking](#jobs-and-locking)
+* [Guided Import](#guided-import)
+* [Paths and other settings](#paths-and-other-settings)
+* [Environment variables](#environment-variables)
+* [Removed settings](#removed-settings)
 
-```
-rails c
-# Bulkrax.{name of config} for example:
-> Bulkrax.parsers
+# Where configuration lives
 
+* **The initializer**, `config/initializers/bulkrax.rb`, created by `rails g bulkrax:install`. Settings go inside `Bulkrax.setup do |config| ... end`.
+* **Hyku** stores the field mappings per tenant, in the `bulkrax_field_mappings` account setting, which overrides the initializer's mappings for that tenant. Hyku's defaults match its default metadata profile.
+* **Environment variables** switch on a few features; see [Environment variables](#environment-variables).
+
+To see the value Bulkrax is using, open a Rails console and read it from `Bulkrax`, for example `Bulkrax.parsers` or `Bulkrax.field_mappings['Bulkrax::CsvParser']`.
+
+**Importers keep a copy of the field mappings** from the moment they are created. A change to the mappings reaches an existing importer only when it is saved again through its edit form.
+
+# Parsers
+
+`config.parsers` lists the import formats offered in the importer form's **Parser** list. The defaults are:
+
+```ruby
 [
   { name: "OAI - Dublin Core", class_name: "Bulkrax::OaiDcParser", partial: "oai_fields" },
   { name: "OAI - Qualified Dublin Core", class_name: "Bulkrax::OaiQualifiedDcParser", partial: "oai_fields" },
   { name: "CSV - Comma Separated Values", class_name: "Bulkrax::CsvParser", partial: "csv_fields" },
-  { name: "Bagit", class_name: "Bulkrax::BagitParser", partial: "bagit_fields" }
+  { name: "Bagit", class_name: "Bulkrax::BagitParser", partial: "bagit_fields" },
+  { name: "XML", class_name: "Bulkrax::XmlParser", partial: "xml_fields" }
 ]
 ```
 
-## Parsers
-Add a local configuration for parsers to:
-
-* Change the name displayed in the importer create and edit pages.
-* Disable a parser, by removing it from the configuration.
-* Use a custom form partial to override the display in the importer create and edit pages 
-* Add a custom parser
-
-```
-# config/initializers/bulkrax.rb
-
-Bulkrax.setup do | config |
-
-  # Remove the QualifiedDC parser
-  config.parsers -= [{ name: "OAI - Qualified Dublin Core", class_name: "Bulkrax::OaiQualifiedDcParser", partial: "oai_fields" }]
-  
-  # Having removed it, add it back with a new name and partial (app/views/bulkrax/importers/_oai_terms_fields.html.erb MUST exist)
-  config.parsers += [{ name: "OAI - DC Terms", class_name: "Bulkrax::OaiQualifiedDcParser", partial: "oai_terms_fields" }]
-  
-  # Add a new parser (Bulkrax::OaiCustomParser must exist at app/parsers/bulkrax/oai_custom_parser.rb)
-  config.parsers += [{ name: "OAI - Custom", class_name: "Bulkrax::OaiCustomParser", partial: "oai_fields" }]
-
-end
-```
-
-## Work Identifier
-
-In Bulkrax, the representative `work_identifier` attribute must exist on the Work, FileSet and Collection models, and be unique for all identifiers in the hyrax/hyku app. It will be used to store the [source identifier](https://github.com/samvera/bulkrax/wiki/Configuring-Bulkrax#source-identifier) on those models. When the import runs, it checks whether a model already exists with the same `work_identifier: source_identifier` property, and if so, it updates that existing model. If it does not, then a new model is created.
-
-There are three ways to set the attribute:
-​
-1. Allow Bulkrax to use the default `work_identifier` of `source`
-2. Use an existing Hyrax attribute. This can be changed in the local application by setting `source_identifier: true` in the mappings:
-  ```
-  Bulkrax.setup do | config |
-    # Use the identifier field (note: identifier must be available on all works, file sets and collections).
-    config.field_mappings['Bulkrax::OaiDcParser'] = {
-      "identifier" => { from: ["source_identifier"], source_identifier: true }
-    end
-  end
-  ```
-
-3. Create a new attribute
-- If there isn't an attribute that's available and unique across all Works, FileSets and Collections, you can make a custom field. An example of how this can be changed in the local application is as follows:
-  - [Add the field to all models](https://samvera.github.io/customize-metadata-model.html) (which should also update your solr documents)
-  - Use the field
-    ``` 
-    config.field_mappings['Bulkrax::CsvParser'] = {
-      'bulkrax_identifier' => { from: ['bulkrax_identifier'], source_identifier: true }
-    }
-    ```
-
-## Source Identifier
-### Field
-In Bulkrax, a field (header) representing the `source_identifier` must exist on the imported document (csv, xml, etc.). There are two ways to set the field:
-​
-1. Use the default `source_identifier` field; no configuration necessary.
-2. Configure Bulkrax to use another another field
-- This field does not have to exist on the model, but it does have to exist on the imported document. Either way, it will need to be mapped accordingly as the "from" term for your `source_identifier` mapping.
-  ```
-  Bulkrax.setup do | config |
-    # Use original_identifier
-    config.field_mappings['Bulkrax::CsvParser'] = {
-      'identifier' => { from: ['original_identifier'], source_identifier: true }
-    }
-  end
-  ```
-
-### Value
-The value corresponding to the field above must be unique throughout the entire database. You cannot use your separator (e.g. "|" or ";") in this value on the imported document and it is recommended that file naming conventions are followed in that there are no spaces, etc. The value in the field will be stored as the value of the [work identifier](https://github.com/samvera/bulkrax/wiki/Configuring-Bulkrax#work-identifier) on the Work, FileSet or Collection. When the import runs, it checks whether a model already exists with the same `work_identifier: source_identifier` property, and if so, it updates that existing model. If it does not, then a new model is created.
-
-There are two ways to set this value:
-
-1. It already exists on the imported document. (e.g., you typed it on your csv or it's already in the oai feed)
-
-| field |
-| --- |
-| 'myuniquevalue' |
-
-2. Allow Bulkrax to create it
-- Update config/initializers/bulkrax.rb
-  ```
-    # You can use any available arguments, not just 'obj' and 'index'
-    config.fill_in_blank_source_identifiers = ->(obj, index) { "#{Site.instance.account.name}-#{obj.importerexporter.id}-#{index}" }
-  ```
-  - NOTE: Site.instance.account.name is only used for Hyku and should be removed for Hyrax setups.
-
-- Use the field in your code
-  ```
-  Bulkrax.fill_in_blank_source_identifiers.call(obj, index)
-  ```
-
-## Generated Metadata
-- Allow Bulkrax to export generated metadata
-  - On the Bulkrax exporter page, if include generated_metadata is selected, it will select any field mapping that contains a generated: true flag set in the field mapping. Although configurable, the idea of this option is to export fields that are not set by a user, but is instead generated and set by the system.
-
-Example: 
-```
-'date_uploaded' => { from: ['date_uploaded'], generated: true }
-```
-
-## Default work type
-
-In the absence of a specified work type in the import data or mappings, specifies a default.
-
-```
-Bulkrax.setup do | config |
-  # Supply the work type as a string (ie. wrapped in single or double quotes). The Image work type must exist.
-  config.default_work_type = 'Image'
-end
-```
-## Reserved properties
-
-A list of properties that should be considered 'reserved' and will not be overwritten with import data. 
-
-```
-Bulkrax.setup do | config |
-  # Add a local reserved property; use strings
-  config.reserved_properties += ['person_identifier']
-end
-```
-
-## Collection field mapping **
-
-#### _Creating Collections using the `collection_field_mapping` will no longer supported as of Bulkrax version 3.0. Please configure Bulkrax to use `related_parents_field_mapping` and `related_children_field_mapping` instead._
-
-The field in the incoming import data to use to identify a collection. This is set per Entry. By default it is configured for the CSV::Entry only and is set to look for a column called 'collection. It is NOT used by the OAI entries and so does not need setting for those.
-
-```
-Bulkrax.setup do | config |
-  # Change the collection_field_mapping to use a column called 'primary_collection'
-  config.collection_field_mapping = {
-    'Bulkrax::CsvEntry' => 'primary_collection'
-  } 
-end
-```
-
-## Parent-child relationship field mappings
-
-#### _Version 2.0.0 and later_
-
-Mappings: `related_children_field_mapping`, `related_parents_field_mapping`
-
-The fields in the incoming import data used to identify a parent-child relationship. These are set per Entry. Both mappings accept IDs as well as [Bulkrax source_identifiers](#source-identifier). 
-
-Similarly to [source_identifier](#source-identifier), these mappings are declared on one of the [field mappings](#field-mappings): 
+Remove an entry to hide that format, change `name` to relabel it, or point `partial` at your own form partial. The exporter form offers the parsers that support export (CSV and BagIt).
 
 ```ruby
 Bulkrax.setup do |config|
-  config.field_mappings = {
-    'Bulkrax::CsvParser' = {
-      'parents' => { from: ['parents'], related_parents_field_mapping: true },
-      'children' => { from: ['children'], related_children_field_mapping: true },
-    }
+  # Hide the XML parser
+  config.parsers -= [{ name: "XML", class_name: "Bulkrax::XmlParser", partial: "xml_fields" }]
+
+  # Add a custom parser (app/parsers/bulkrax/oai_custom_parser.rb must exist)
+  config.parsers += [{ name: "OAI - Custom", class_name: "Bulkrax::OaiCustomParser", partial: "oai_fields" }]
+end
+```
+
+To write a parser, see [Customizing Bulkrax](Customizing-Bulkrax).
+
+# Field mappings
+
+Field mappings connect the import data (CSV columns, XML elements, OAI fields) to the fields of your work types. They are set per parser in `config.field_mappings`, as a hash whose keys are the destination fields:
+
+```ruby
+Bulkrax.setup do |config|
+  config.field_mappings['Bulkrax::CsvParser'] = {
+    'bulkrax_identifier' => { from: ['source_identifier'], source_identifier: true },
+    'title'              => { from: ['title'] },
+    'creator'            => { from: ['creator', 'author'], split: /\s*[|]\s*/ },
+    'parents'            => { from: ['parents'], related_parents_field_mapping: true },
+    'children'           => { from: ['children'], related_children_field_mapping: true }
   }
 end
 ```
 
-#### `related_children_field_mapping`
+The mappings must match the fields your work types actually have, whether those come from the models or, with flexible metadata, from the metadata profile. Bulkrax does not read the mappings from either. What happens when they do not match, and how to keep them in step, is in [Troubleshooting: Fields missing from imports or exports](Troubleshooting#fields-missing-from-imports-or-exports).
 
-By default, the `related_children_field_mapping` is not configured. 
+How columns are matched:
 
-**Examples (CSV):** 
+* A column matches a mapping when its header is the mapping's key or any name in its `from` list.
+* Headers are matched **exactly, including case**: `Title` does not match `title`.
+* A number joined to the name with an underscore is ignored, so `creator_1` and `creator_2` both map to `creator`. This applies anywhere in the header, so a column named `date_2020` maps to `date`.
+* A column whose header is a field's own name imports even with no mapping (see [Default field mapping](#default-field-mapping)). A column mapped to a field the work type does not have is skipped without an error.
+* On **export**, only mapped fields are written. Unmapped fields are left out of the CSV.
 
-In these examples, the `related_children_field_mapping` is configured to use the `children` column. `Work One` will become a child of `Work Two` 
+## Mapping options
 
-_Using `source_identifier`_
+| Option | What it does |
+|---|---|
+| `from:` | The column or element names to read, as an array. |
+| `split:` | Split a cell into several values. See [Splitting a cell into several values](#splitting-a-cell-into-several-values). |
+| `join:` | On export, write all values in one cell, separated by ` \| `, instead of numbered columns. |
+| `parsed:` | Run the matcher's `parse_<field>` method on each value. See [Customizing Bulkrax](Customizing-Bulkrax). |
+| `if:` | Keep a value only when it matches: `[method, pattern]`, for example `['match?', 'https?://']`. |
+| `excluded: true` | Do not import this field. |
+| `generated: true` | Export the field only when **Include Generated Metadata?** is checked. See [Generated Metadata](#generated-metadata). |
+| `source_identifier: true` | This mapping holds the record's identifier. See [Work Identifier](#work-identifier). |
+| `search_field:` | With `source_identifier: true`: the Solr field searched to find existing records, such as `bulkrax_identifier_tesim`. Defaults to `<field>_sim`. |
+| `related_parents_field_mapping: true` | This column lists parents. See [Parent-child relationship field mappings](#parent-child-relationship-field-mappings). |
+| `related_children_field_mapping: true` | This column lists children. |
+| `object:`, `nested_type:`, `nested_attributes:`, `name:` | Map columns into a field made of several parts. See [Mapping from objects](#mapping-from-objects). |
+| `skip_object_for_model_names:` | On export, write this field as plain values (not as an object) for the listed models. |
 
-| source_identifier | title | children |
-|---|---|---|
-| imported_work_1 | Work One |  |
-| imported_work_2 | Work Two | imported_work_1 |
+Option names may be written as symbols or strings (`split:` or `'split'`).
 
-_Using `id`_
+## Splitting a cell into several values
 
-| id | title | children |
-|---|---|---|
-| abc123 | Work One |  |
-| def456 | Work Two | abc123 |
+A cell is **not** split unless its mapping says so. Without `split:`, `Smith, Jane; Jones, Ruth` is one value. Users can always use numbered columns (`creator_1`, `creator_2`) instead.
 
-#### `related_parents_field_mapping`
+* `split: /\s*[|]\s*/` (a regular expression) or `split: '\|'` (a string, read as a regular expression): split on the pattern. Prefer this form, so the separator is explicit.
+* `split: true`: split on the default pattern `/\s*[:;|]\s*/`, which includes the **colon**. That breaks values that contain colons, such as URLs and "Title: subtitle".
 
-By default, the `related_parents_field_mapping` is not configured. 
+The `file` column is the exception: it splits on `|`, `;` and `:` even without a mapping, so file names must not contain colons.
 
-**Example (CSV):** 
+In Bulkrax 10.0, setting `config.multi_value_element_split_on` or `config.multi_value_element_join_on` has no effect: the defaults (`/\s*[:;|]\s*/` and ` | `) are always used. Use a pattern on each mapping instead.
 
-In this example, the `related_parents_field_mapping` is configured to use the `parents` column. `Work One` will become a parent of `Work Two` 
+## Default field mapping
 
-_Using `source_identifier`_
+A column with no mapping, whose header is a field's own name, gets this mapping:
 
-| source_identifier | title | parents |
-|---|---|---|
-| imported_work_1 | Work One |  |
-| imported_work_2 | Work Two | imported_work_1 |
-
-_Using `id`_
-
-| id | title | parents |
-|---|---|---|
-| abc123 | Work One |  |
-| def456 | Work Two | abc123 |
-
-<details><summary>Old Documentation (pre-2.0 and before)</summary>
-
-### _This configuration option has been replaced with `related_parents_field_mapping` in newer version of Bulkrax_
-
-## Parent child field mapping
-
-The field in the incoming import data to use to identify a parent-child relationship. This is set per Entry. By default it is not configured at all. Configuring this will use the identifier found in the given field (eg. a column in a CSV file) to look for an existing Work or Collection resource and add the current record as a child of that resource.
-
-```
-Bulkrax.setup do | config |
-  # Use a column called 'children' 
-  config.child_field_mapping = {
-    'Bulkrax::CsvEntry' => 'children'
-  } 
-end
+```ruby
+{ field => { from: [field], split: false, parsed: <true if a parse_<field> method exists>, if: nil, excluded: false } }
 ```
 
-For example, in the example given below `imported_work_1` will become a child of `imported_work_2`:
+Fields with a parse method, and so parsed by default: `remote_files`, `language`, `subject`, `types`, `model`, `resource_type`, `format_original`. For example, `subject` values are capitalized.
 
-| source_identifier | title | children |
-|---|---|---|
-| imported_work_1 | Work One |  |
-| imported_work_2 | Work Two | imported_work_1 |
+`config.default_field_mapping` is the lambda that builds this; you are unlikely to need to change it.
 
-</details>
+## Mapping from objects
 
-## Field mappings
-
-Field mappings are used to set up mappings from the import (the source / from) data to the repository (the destination). Field mappings are set on a per parser basis. The following shows the default mapping for the OaiDcParser:
-
-```
-config.field_mappings['Bulkrax::OaiDcParser'] = {
-  "contributor" => { from: ["contributor"] },
-  "creator" => { from: ["creator"], join: true },
-  "date_created" => { from: ["date"] },
-  "description" => { from: ["description"] },
-  "identifier" => { from: ["identifier"] },
-  "language" => { from: ["language"], parsed: true },
-  "publisher" => { from: ["publisher"] },
-  "related_url" => { from: ["relation"] },
-  "rights_statement" => { from: ["rights"] },
-  "license" => { from: ["license"], split: '\|' }, # some characters may need to be escaped
-  "source" => { from: ["source"] },
-  "subject" => { from: ["subject"], parsed: true },
-  "title" => { from: ["title"] },
-  "resource_type" => { from: ["type"], parsed: true },
-  "remote_files" => { from: ["thumbnail_url"], parsed: true }
-}
-```
-
-Each Parser is represented by a data hash containing the destination field as the key, and a data hash as the value. The following keys may be used in the data hash:
-
-* from: - supply an Array of source data field names to map to the given key
-* parsed: - if set to true, use the corresponding parse method, found in "app/matchers/bulkrax/application_matcher.rb", on the given data
-* split: - if set to true, split on semi-colon (;) OR pipe (|). Otherwise, supply a string containing a split character, or a regex for more complex patters. 
-  * semicolons are valid characters in a url. When supplying multiple url's for this key, use the pipe as the separator in the csv.
-  * for ease of use, the same "split" value should be used for all properties
-* if: - advanced use only, supply an Array containing two items - a method name (a string) in the first position and a regexp (as a string) in the second position. A common use case for this key is extracting only URLs from a field with `if: ['match?', /http(s{0,1}):\/\//]`.
-* excluded: - if set to true, this field will not be processed; if omitted, the field *will* be processed if it matches a field in the destination
-* join: - on export, multi valued properties will be separated into numerated column headers unless `join: true` is in the field mapping
-
-### Worked Example:
-
-```
-  # Let's change the mapping for the contributor field on OaiDcParser
-  #   supply 'Bulkrax::OaiDcParser' as the first key, and ['contributor'] as the second
-  config.field_mappings['Bulkrax::OaiDcParser']['contributor'] = {
-    # map data from the publisher and contributor fields in the OAI record to 'contributor' in Hyrax
-    from: ['publisher', 'contributor'],
-    # run the parse_contributor method on the data (this method MUST exist in the Bulkrax::ApplicationMatcher or      
-    #   Bulkrax::OaiMatcher classes) - HINT: this method doesn't currently exist so would need adding locally.
-    parsed: true,
-    # split the data on the '--' separator (so 'personA--personB' would create two contributors - personA and 
-    #   personB)
-    split: '--'
-  }
-
-  # Let's exclude the publisher field now the data is going into contributor
-  config.field_mappings['Bulkrax::OaiDcParser']['publisher'] = { excluded: true }
-```
-
-### Mapping from objects
-- If the models in your app allow for objects to be stored, the `object` property must be set in the field mapping
-- The `from` field should not be numerated, even if the header is. The code will handle numerated and non numerated column headers.
+If a work type stores fields made of several parts (for example a creator with a first name, last name and position), map each part with `object:`. The `from` names are not numbered, even if the CSV headers are.
 
 Sample CSV:
+
 | creator_first_name_1 | creator_last_name_1 | creator_position_1 | creator_first_name_2 |
 | --- | --- | --- | --- |
 | Aaliyah | Haughton | Queen | Ruth |
 
-``` ruby
-# Example of the field mapping
-config.field_mappings['Bulkrax::YOUR-PARSER'] = {
-  ...,
+```ruby
+config.field_mappings['Bulkrax::CsvParser'] = {
   'creator_first_name' => { from: ['creator_first_name'], object: 'creator' },
-  'creator_last_name' => { from: ['creator_last_name'], object: 'creator' },
-  'position' => { from: ['creator_position'], object: 'creator', nested_type: 'Array' },
-}
-
-# Example of the model after the import
-Model = {
-  id: 1234,
-  creator: [
-    {
-      creator_first_name: 'Aaliyah',
-      creator_last_name: 'Haughton',
-      position: ['Queen']
-    }, {
-      creator_first_name: 'Ruth'
-    }
-  ]
+  'creator_last_name'  => { from: ['creator_last_name'], object: 'creator' },
+  'position'           => { from: ['creator_position'], object: 'creator', nested_type: 'Array' }
 }
 ```
 
-Data hash:
-* from: - supply an Array of source data field names to map from the csv to the given key
-* object: - if the "from" value is a property on an object, supply the name of that object. The parser can handle two object situations:
-  - The key is prefixed with the name of the object, e.g. `"creator_first_name" => { from: ["creator_first_name"], object: "creator" }`
-  - The key is _not_ prefixed with the name of the object, e.g. `"first_name" => { from: ["creator_first_name"], object: "creator" }`
-* nested_type: - the data type of the "value" in the property that maps to the "from" key, if it's not a string (which is the default)
-* nested_attributes: - if set to `true`, the imported data is routed to `parsed_metadata['<object>_attributes']` as a numbered-key hash with `'_destroy' => 'false'` markers per row, instead of the bare `parsed_metadata['<object>']` array. Use this when the receiving form object accepts data through a Reform-style `*_attributes` virtual property (and strips the bare attribute name during deserialization). See "Mapping into form `_attributes` properties" below.
-* name: - (alias `row_key:`) the key the value is stored under _inside_ an `object:` row. By default this is the mapping key itself (the key on the left of the `=>`). Override it when two different objects each need a row key with the same name — see "Reusing a row key across objects" below.
+The record then has:
+
+```ruby
+creator: [
+  { creator_first_name: 'Aaliyah', creator_last_name: 'Haughton', position: ['Queen'] },
+  { creator_first_name: 'Ruth' }
+]
+```
+
+* `object:` names the field the part belongs to. The mapping key may include the object's name (`creator_first_name`) or not (`first_name`).
+* `nested_type: 'Array'` makes that part a list; other parts are single strings.
+* `nested_attributes: true` sends the data as `<object>_attributes`, for forms that accept nested data only that way. See below.
+* `name:` (or `row_key:`) sets the key the value is stored under inside the object, when it must differ from the mapping key. See below.
 
 ### Mapping into form `_attributes` properties
 
-_Available in Bulkrax v9.5.0 and later._
+_Available in Bulkrax 9.5.0 and later._
 
-Some form objects — typically those wrapping a Valkyrie::Resource and exposing nested data through Reform's `_attributes` virtual property — strip the bare attribute name from incoming params and only consume the `*_attributes` form. For those targets, declare `nested_attributes: true` on every sibling field that shares an `object:` value:
+Some form objects, typically those wrapping a Valkyrie resource and exposing nested data through Reform's `_attributes` virtual property, accept nested data only as `<object>_attributes`. For those, set `nested_attributes: true` on every field that shares an `object:` value:
 
 ```ruby
 config.field_mappings['Bulkrax::CsvParser'] = {
-  ...,
   'path'           => { from: ['redirect_path'],           object: 'redirects', nested_attributes: true },
-  'is_display_url' => { from: ['redirect_is_display_url'], object: 'redirects', nested_attributes: true },
+  'is_display_url' => { from: ['redirect_is_display_url'], object: 'redirects', nested_attributes: true }
 }
 ```
 
-A row like `redirect_path_1=/foo, redirect_is_display_url_1=true, redirect_path_2=/bar` produces:
+A row with `redirect_path_1=/foo, redirect_is_display_url_1=true, redirect_path_2=/bar` produces:
 
 ```ruby
 parsed_metadata['redirects_attributes'] = {
@@ -367,28 +185,18 @@ parsed_metadata['redirects_attributes'] = {
 }
 ```
 
-The bare `parsed_metadata['redirects']` key is not populated when the flag is on. Export reads from the resource's bare attribute regardless of the flag, so a single mapping declaration drives both directions.
+The bare `redirects` key is not set when the option is on. Export reads the resource's own field either way, so one mapping works in both directions.
 
-#### Reusing a row key across objects
+### Reusing a row key across objects
 
-_Available in Bulkrax v9.5.1 and later._
+_Available in Bulkrax 9.5.1 and later._
 
-Each `object:` mapping involves two keys:
-
-- the **mapping key** — the key on the left of the `=>`. It must be unique across the whole field mapping (it is a Ruby Hash, so a repeated key would overwrite the earlier one).
-- the **row key** — the key the value is stored under _inside_ the object's row (e.g. the `'title'` in `{ '0' => { 'title' => 'Dr' } }`). This is the key the receiving form or resource reads.
-
-By default the row key is the same as the mapping key. That is fine until two different objects each need a row key with the same name — for example a `title` inside both a `participants` object and a `relationships` object. You cannot write two mapping entries both keyed `'title'`; the second would overwrite the first.
-
-The `name:` option (alias `row_key:`) sets the row key explicitly, so the mapping key can stay unique while the row key is shared:
+Each mapping key must be unique, because the mappings are a hash. When two objects each need a part with the same name (for example a `title` inside both `participants` and `relationships`), give each mapping a unique key and set the stored name with `name:`:
 
 ```ruby
 config.field_mappings['Bulkrax::CsvParser'] = {
-  ...,
-  # mapping key: participant_title (unique)        row key: title
   'participant_title'  => { from: ['participant_title'],  object: 'participants',  nested_attributes: true, name: 'title' },
-  # mapping key: relationship_title (unique)       row key: title
-  'relationship_title' => { from: ['relationship_title'], object: 'relationships', nested_attributes: true, name: 'title' },
+  'relationship_title' => { from: ['relationship_title'], object: 'relationships', nested_attributes: true, name: 'title' }
 }
 ```
 
@@ -399,34 +207,171 @@ parsed_metadata['participants_attributes']  = { '0' => { 'title' => 'Dr',       
 parsed_metadata['relationships_attributes'] = { '0' => { 'title' => 'Companion study', '_destroy' => 'false' } }
 ```
 
-Both values land under `title`, each in its own object, while the mapping keys stay unique. `name:` also resolves a clash with an existing top-level mapping key — for example mapping a compound `license` row key when a scalar `license` mapping already exists: give the compound entry a unique mapping key and set `name: 'license'`.
+`name:` also resolves a clash with a top-level mapping key, for example a compound `license` part when a plain `license` mapping exists.
 
+# Work Identifier
 
-## Default field mapping
+Each imported record stores the identifier from its row (its source identifier) in one of its fields: the **work identifier** field. On a later import, Bulkrax looks up that field to decide whether a row updates an existing record or creates a new one.
 
-The default_field_mapping is used in the absence of a configured field_mapping. This configuration is a lambda that returns the following mapping when given a field. You are unlikely to need to override this configuration.
+* **The default** is the `source` field, from Hyrax's basic metadata. This applies when no mapping has `source_identifier: true`. It means the identifier is stored in a descriptive field that users also see and edit, and it is seldom used outside test applications.
+* **Recommended**: a dedicated field that exists on every work type, file set and collection, as Hyku does with `bulkrax_identifier`:
 
-```
-  {
-    field =>
-    {
-      from: [field],
-      split: false,
-      parsed: false,
-      if: nil,
-      excluded: false
-    }
+  ```ruby
+  config.field_mappings['Bulkrax::CsvParser'] = {
+    'bulkrax_identifier' => { from: ['source_identifier'], source_identifier: true, search_field: 'bulkrax_identifier_tesim' }
   }
+  ```
+
+  The key (`bulkrax_identifier`) is the field the identifier is stored in. Add the field to every model and index it, and set `search_field` to the Solr field it is indexed under.
+
+Only one mapping per parser may have `source_identifier: true`.
+
+# Source Identifier
+
+The **source identifier** is the column (or element) in the import data that holds each row's identifier. It is `source_identifier` unless the mapping with `source_identifier: true` names another column in `from`. When `from` lists several names, only the **first** is read.
+
+```ruby
+# Read identifiers from a column called original_identifier
+config.field_mappings['Bulkrax::CsvParser'] = {
+  'bulkrax_identifier' => { from: ['original_identifier'], source_identifier: true }
+}
 ```
 
-## Import path
+The value must be unique across the repository, must not contain the separator used for splitting (if any), and should stay the same each time a record is imported.
 
-The directory to write imports to, prior to import. The default is 'tmp/imports'.
+## Filling in blank identifiers
 
-## Export path
+A row with a blank source identifier is skipped. To have Bulkrax create identifiers instead, set a lambda:
 
-The directory to write exports to, prior to download. The default is 'tmp/exports'.
+```ruby
+config.fill_in_blank_source_identifiers = ->(parser, index) { "#{parser.importerexporter.id}-#{index}" }
+```
 
-## Server name
+* Bulkrax calls it with the parser and the row's position.
+* Once it is set, `source_identifier` is no longer a required column.
+* The result must be the same every time the same row is imported, or re-imports create duplicates. Do not use random values such as `SecureRandom.uuid`.
 
-The server name is sent with OAI requests. By default it is `bulkrax@example.com`.
+# Parent-child relationship field mappings
+
+Two mappings name the columns that hold relationships. Both columns accept source identifiers and repository ids.
+
+```ruby
+config.field_mappings['Bulkrax::CsvParser'] = {
+  'parents'  => { from: ['parents'], related_parents_field_mapping: true },
+  'children' => { from: ['children'], related_children_field_mapping: true }
+}
+```
+
+* Without these flags, Bulkrax uses columns named `parents` and `children`.
+* Every name in `from`, and its numbered forms (`parents_1`, `parents_2`), is read.
+* A cell holds **one** identifier unless the mapping has `split:`. Add `split: /\s*[|]\s*/` to accept several identifiers in one cell.
+* `join:` on the `parents` mapping also controls how `children` is written on export.
+
+In this example `imported_work_2` becomes a child of `imported_work_1`:
+
+| source_identifier | title | parents |
+|---|---|---|
+| imported_work_1 | Work One |  |
+| imported_work_2 | Work Two | imported_work_1 |
+
+The same relationship can be written from the other side with a `children` column on `imported_work_1`.
+
+# Generated Metadata
+
+Fields the system sets rather than users, such as dates of creation and modification, are marked `generated: true`:
+
+```ruby
+'date_uploaded' => { from: ['date_uploaded'], generated: true }
+```
+
+An export includes them only when **Include Generated Metadata?** is checked on the exporter form. They cannot be imported again.
+
+# Default work type
+
+The work type used for rows with no `model` value:
+
+```ruby
+config.default_work_type = 'Image'
+```
+
+Give the class name as a string; the work type must exist. A row whose `model` names a work type that does not exist also uses the default, without an error.
+
+# Required elements
+
+The fields every row must have, in addition to the source identifier. Default `['title']`.
+
+```ruby
+config.required_elements = ['title', 'creator']
+```
+
+Each required element must be either mapped or a column of that name in the CSV; otherwise the import fails with "Missing mapping for at least one required element". Work types can require more fields of their own; those are checked when the record is saved.
+
+# Reserved properties
+
+Fields that imports never write, because the repository manages them: `create_date`, `modified_date`, `date_modified`, `date_uploaded`, `depositor`, `arkivo_checksum`, `has_model`, `head`, `label`, `import_url`, `on_behalf_of`, `proxy_depositor`, `owner`, `state`, `tail`, `original_url`, `relative_path`.
+
+```ruby
+config.reserved_properties += ['person_identifier']
+```
+
+# Controlled properties
+
+Fields whose values are checked against the repository's authority files when a row is imported. Default `rights_statement` and `license`.
+
+```ruby
+config.qa_controlled_properties += ['resource_type']
+```
+
+A field added here needs a matching Hyrax authority service (`Hyrax::ResourceTypesService` for `resource_type`) and a `config/authorities` file. How values are checked is in [Controlled Fields](Controlled-Fields).
+
+# Object factory and models
+
+Bulkrax creates and finds records through an **object factory**.
+
+* `config.object_factory`: `Bulkrax::ValkyrieObjectFactory` for Valkyrie repositories, including Hyku 6 and later; `Bulkrax::ObjectFactory` for ActiveFedora. The generated initializer sets `Bulkrax::ObjectFactory`, so Valkyrie applications must change it.
+* `config.curation_concerns`: the work types Bulkrax offers, for example in exports. Defaults to Hyrax's list.
+* `config.file_model_class` and `config.collection_model_class`: the file set and collection classes. Default `::FileSet` and `Collection` (current Hyku: `Hyrax::FileSet` and `CollectionResource`). The `model` column accepts either spelling of these names, such as `FileSet` or `Hyrax::FileSet`.
+* `config.factory_class_name_coercer`: how a `model` value is turned into a class. `Bulkrax::FactoryClassFinder::ValkyrieMigrationCoercer` maps old ActiveFedora names to their Valkyrie counterparts (`GenericWork` to `GenericWorkResource`).
+* `transformation_removes_blank_hash_values` (on the factory class): when true, blank values are removed from the attributes sent to the repository.
+
+How the factories behave differently is in [Repository modes](Repository-Modes). To write your own factory, see [Using Bulkrax without Hyrax](Using-Bulkrax-without-Hyrax).
+
+# Jobs and locking
+
+* `config.ingest_queue_name`: the queue for import, delete and relationship jobs. Defaults to Hyrax's ingest queue (`:default` in Hyrax 5), or `:import` without Hyrax. Exports run on `:export`. Workers must listen to these queues and to `:default`.
+* `config.use_locking`: lock a work while rows add to it. Defaults to true when the `REDIS_HOST` environment variable is set.
+* `config.relationship_job_class`: the job that links parents and children. Default `"Bulkrax::CreateRelationshipsJob"`.
+
+# Guided Import
+
+* `config.guided_import_enabled`: shows **Guided Import** on the importers page. Defaults to the `BULKRAX_GUIDED_IMPORTER` environment variable. Hyku sets it per tenant from the **Include guided import** feature (Dashboard > Configuration > Features), so in Hyku use that switch instead.
+* `config.csv_row_validators`: the checks Guided Import runs on each row. Add your own with `config.register_csv_row_validator(MyCheck)`, where `MyCheck` responds to `call(record, row_index, context)` and adds to `context[:errors]` or `context[:warnings]`. Replacing the whole list drops any checks added to Bulkrax later; prefer `register_csv_row_validator`.
+
+# Paths and other settings
+
+* `config.import_path`: where uploaded imports are written before they run. Default `tmp/imports`.
+* `config.export_path`: where exports are written before download. Default `tmp/exports`.
+* `config.removed_image_path` (ActiveFedora only): when **Update and Replace Files** removes a work's old files, each one is kept as a new version whose content is this image. The default points to a file inside the gem's `spec` folder, which installed gems do not include, so ActiveFedora applications should set it to an image in the application (the install generator copies one to `app/assets/images/bulkrax/removed.png`). In Valkyrie repositories the old file sets are deleted and new ones created, and this setting is not used.
+* `config.server_name`: sent with OAI requests. Default `bulkrax@example.com`.
+
+In a multi-tenant Hyku, import and export paths get a subfolder per tenant.
+
+# Environment variables
+
+| Variable | Effect |
+|---|---|
+| `BULKRAX_GUIDED_IMPORTER` | `true` shows Guided Import. Hyku uses its per-tenant feature switch instead. |
+| `SHOW_CREATE_AND_VALIDATE` | `true` shows **Create and Validate** on the advanced importer form. |
+| `REDIS_HOST` | When set, locking is on by default. |
+| `BULKRAX_API_TOKEN` | The token for the [JSON API](JSON-API). |
+| `HYKU_MULTITENANT` or `SETTINGS__MULTITENANCY__ENABLED` | Adds a tenant subfolder to import and export paths. |
+| `BULKRAX_NO_BAGIT`, `BULKRAX_NO_RDF` | Set automatically when the `bagit` or `rdf` gem is missing. |
+
+# Removed settings
+
+These appear in older guides and initializers but no longer exist; setting them raises an error:
+
+* `config.collection_field_mapping`: removed in Bulkrax 3.0. Use a `parents` column and the [relationship mappings](#parent-child-relationship-field-mappings).
+* `config.child_field_mapping`: removed in Bulkrax 3.0. Use `related_children_field_mapping`.
+
+See [Upgrading to version 3.0](Upgrading-to-Version-3.0).

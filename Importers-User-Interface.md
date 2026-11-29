@@ -257,6 +257,6 @@ Guided Import's first page links to the Bulkrax issue tracker. Include:
 
 # For administrators
 
-* Guided Import appears when the environment variable `BULKRAX_GUIDED_IMPORTER` is `true`. Without it, users see only Advanced Import.
+* Guided Import is off by default; without it, users see only Advanced Import. In Hyku it is turned on per tenant: in the tenant's dashboard, open the **Features** page (Dashboard > Configuration > Features) and enable **Include guided import**. In other applications, set the environment variable `BULKRAX_GUIDED_IMPORTER` to `true`, or `config.guided_import_enabled = true` in the Bulkrax initializer.
 * **Create and Validate** appears on the advanced form when the environment variable `SHOW_CREATE_AND_VALIDATE` is `true`.
 * Which parsers appear in the Parser list is set in the Bulkrax configuration. See [Configuring Bulkrax](Configuring-Bulkrax).

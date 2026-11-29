@@ -25,7 +25,10 @@ For collection managers who import and export records.
 
 For administrators who install Bulkrax and set it up for their users.
 
-* [Configuring Bulkrax](Configuring-Bulkrax): parsers, field mappings, identifiers, and other settings.
+* [Installing and enabling Bulkrax](Installing-and-Enabling-Bulkrax): installing, permissions, background job queues, optional features, and Hyku.
+* [Configuring Bulkrax](Configuring-Bulkrax): parsers, field mappings, identifiers, and every other setting.
+* [Repository modes](Repository-Modes): how ActiveFedora, Valkyrie, flexible metadata and applications without Hyrax differ.
+* [Common gotchas](Common-Gotchas): behaviors that regularly surprise administrators and collection managers.
 * [Using Bulkrax without Hyrax](Using-Bulkrax-without-Hyrax): running Bulkrax in a Rails application without Hyrax.
 
 ## Developing with Bulkrax
